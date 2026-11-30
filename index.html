@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Akeyless Zero-Trust Arcade — Retro Vault Game Hub</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@500;600;700;800;900&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --akey-teal: #04D8C1;
+      --akey-teal-dark: #029E8D;
+      --bg-navy: #070C1A;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      min-height: 100dvh;
+      background-color: var(--bg-navy);
+      background-image:
+        radial-gradient(circle at 18% 12%, rgba(4, 216, 193, 0.16) 0%, transparent 45%),
+        radial-gradient(circle at 85% 20%, rgba(56, 189, 248, 0.14) 0%, transparent 45%),
+        radial-gradient(circle at 50% 88%, rgba(168, 85, 247, 0.12) 0%, transparent 50%),
+        linear-gradient(rgba(4, 216, 193, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(4, 216, 193, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    @keyframes floatCute {
+      0%, 100% { transform: translateY(0px) rotate(0deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+    .animate-float-cute {
+      animation: floatCute 3s ease-in-out infinite;
+    }
+
+    @keyframes blinkEyes {
+      0%, 92%, 100% { transform: scaleY(1); }
+      95% { transform: scaleY(0.1); }
+    }
+    .cute-eye {
+      transform-origin: center;
+      animation: blinkEyes 4s infinite;
+    }
+
+    .cartridge-card {
+      background: linear-gradient(180deg, rgba(19, 29, 54, 0.92) 0%, rgba(10, 16, 32, 0.96) 100%);
+      border: 2px solid rgba(4, 216, 193, 0.25);
+      box-shadow:
+        0 14px 32px rgba(0, 0, 0, 0.45),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+      transition: transform 0.2s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .cartridge-card:hover {
+      transform: translateY(-6px) scale(1.01);
+      border-color: #04D8C1;
+      box-shadow:
+        0 20px 40px rgba(0, 0, 0, 0.6),
+        0 0 28px rgba(4, 216, 193, 0.3);
+    }
+
+    .play-pill {
+      background: linear-gradient(180deg, #04D8C1 0%, #029E8D 100%);
+      border: 2px solid #A7F3D0;
+      box-shadow: 0 4px 0 #064E3B, 0 0 16px rgba(4, 216, 193, 0.4);
+      color: #041318;
+      transition: transform 0.08s ease, filter 0.12s ease;
+    }
+    .play-pill:hover {
+      filter: brightness(1.07);
+    }
+    .play-pill:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #064E3B;
+    }
+
+    .ghost-pill {
+      background: rgba(30, 41, 59, 0.85);
+      border: 1.5px solid rgba(148, 163, 184, 0.35);
+      transition: all 0.15s ease;
+    }
+    .ghost-pill:hover {
+      border-color: #04D8C1;
+      color: #04D8C1;
+    }
+  </style>
+</head>
+<body class="flex flex-col justify-between">
+
+  <!-- Top Cute Akeyless Arcade Navbar -->
+  <nav class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-5 pb-3 flex flex-wrap items-center justify-between gap-3">
+    <div class="flex items-center gap-3">
+      <div class="w-11 h-11 rounded-2xl bg-[#04D8C1]/15 border-2 border-[#04D8C1] flex items-center justify-center shadow-lg shadow-[#04D8C1]/20 animate-float-cute">
+        <svg width="26" height="26" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+          <path d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+          <path d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+          <circle class="cute-eye" cx="68" cy="44" r="4.5" fill="#041318"/>
+          <circle cx="69.5" cy="42.5" r="1.5" fill="#FFFFFF"/>
+          <circle cx="66" cy="54" r="3" fill="#FB7185" opacity="0.75"/>
+        </svg>
+      </div>
+      <div>
+        <div class="flex items-center gap-2">
+          <span class="font-extrabold tracking-[0.18em] text-base sm:text-lg text-white">AKEYLESS</span>
+          <span class="font-arcade text-[9px] sm:text-[10px] px-2 py-0.5 rounded-full bg-[#04D8C1]/20 text-[#38F6E0] border border-[#04D8C1]/40">ARCADE</span>
+        </div>
+        <p class="text-xs text-slate-400">Zero-Trust Secrets Management Retro Game Lounge</p>
+      </div>
+    </div>
+  </nav>
+
+  <!-- Hero Banner -->
+  <header class="w-full max-w-6xl mx-auto px-4 sm:px-6 pt-3 pb-6 text-center">
+    <div class="inline-flex items-center gap-2 px-3.5 py-1 rounded-full bg-slate-900/90 border border-[#04D8C1]/35 text-[11px] font-semibold text-[#38F6E0] mb-3 shadow">
+      <span>🕹️</span>
+      <span>4 Original 3-Level Retro Classics • Zero Hardcoded Secrets!</span>
+    </div>
+    <h1 class="font-arcade text-lg sm:text-2xl md:text-3xl text-white leading-snug mb-3">
+      CHOOSE YOUR <span class="text-[#04D8C1]">ZERO-TRUST</span> ADVENTURE
+    </h1>
+    <p class="max-w-2xl mx-auto text-xs sm:text-sm text-slate-300 leading-relaxed">
+      Help our cute geometric <b class="text-[#04D8C1]">Akeyless K</b> hero chomp key sprawl, stomp malware Trojans, assemble segmented DFC™ Keys, and outsmart Malware Kong!
+    </p>
+  </header>
+
+  <!-- 4-Game Selection Grid -->
+  <main class="w-full max-w-6xl mx-auto px-4 sm:px-6 pb-10 flex-1">
+    <div id="gamesGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-5"></div>
+  </main>
+
+  <!-- Cute Footer -->
+  <footer class="w-full border-t border-slate-800/80 bg-[#050812]/80 py-4 px-4 text-center text-xs text-slate-400">
+    <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-2">
+      <div class="flex items-center gap-2">
+        <span class="inline-block w-2 h-2 rounded-full bg-[#04D8C1]"></span>
+        <span>Built for <b class="text-white">Akeyless</b> • Powered by DFC™ Zero-Knowledge Security</span>
+      </div>
+      <div class="font-arcade text-[9px] text-slate-500">INSERT 0 COINS • FREE PLAY</div>
+    </div>
+  </footer>
+
+  <!-- Full-Screen Arcade Cabinet Player Modal (Loads Any Selected Game) -->
+  <div id="cabinetOverlay" class="fixed inset-0 z-50 hidden bg-[#03060E]/95 backdrop-blur-md flex flex-col">
+    <!-- Top Cabinet Switcher Bar -->
+    <div class="w-full bg-slate-950 border-b border-slate-800 px-3 sm:px-5 py-2 flex items-center justify-between gap-2 shrink-0">
+      <div class="flex items-center gap-2.5 min-w-0">
+        <button id="backToLobbyBtn" class="ghost-pill rounded-lg px-3 py-1.5 text-xs font-bold text-white flex items-center gap-1.5 shrink-0">
+          <span>◀</span>
+          <span>All Games</span>
+        </button>
+        <div class="min-w-0">
+          <div id="activeGameTitle" class="font-arcade text-[10px] sm:text-xs text-[#04D8C1] truncate">AKEYLESS VAULT CHOMPER</div>
+          <div id="activeGameTagline" class="text-[11px] text-slate-400 truncate hidden sm:block">3 Levels • Pac-Man Style Secrets Maze</div>
+        </div>
+      </div>
+
+      <!-- Quick Switch Pills Between All 4 Games -->
+      <div id="quickSwitchBar" class="hidden md:flex items-center gap-1.5"></div>
+    </div>
+
+    <!-- Embedded Game Viewport -->
+    <div class="flex-1 w-full relative overflow-hidden flex items-center justify-center p-1 sm:p-2">
+      <iframe
+        id="gameFrame"
+        title="Akeyless Arcade Game"
+        class="w-full h-full max-w-[960px] rounded-xl border-2 border-[#04D8C1]/40 bg-[#04060D] shadow-2xl"
+        allow="autoplay"
+      ></iframe>
+    </div>
+  </div>
+
+  <script>
+    const ARCADE_GAMES = [
+      {
+        id: 'chomper',
+        title: 'Akeyless Vault Chomper',
+        shortName: 'Vault Chomper',
+        genre: 'Pac-Man Maze • 3 Stages',
+        file: 'index.html',
+        badgeColor: '#00E5FF',
+        accentGlow: 'rgba(0, 229, 255, 0.25)',
+        description: 'Guide the chomping Akeyless K through neon firewalls, gobble hardcoded keys, and trigger DFC™ Zero-Trust to neutralize 4 hacker archetypes!',
+        artworkSVG: `
+          <svg viewBox="0 0 220 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="220" height="120" rx="12" fill="#060B18"/>
+            <rect x="10" y="10" width="200" height="100" rx="8" fill="none" stroke="#0066FF" stroke-width="3"/>
+            <circle cx="118" cy="60" r="4" fill="#FFD166"/>
+            <rect x="122" y="58.5" width="9" height="3" fill="#FFD166"/>
+            <circle cx="148" cy="60" r="4" fill="#FFD166"/>
+            <rect x="152" y="58.5" width="9" height="3" fill="#FFD166"/>
+            <g transform="translate(68, 60) scale(0.42)">
+              <path d="M-44 -44 H-4 L-44 -4 Z" fill="#04D8C1"/>
+              <path d="M-44 4 L-4 44 H-44 Z" fill="#04D8C1"/>
+              <path d="M44 -44 V44 H10 L-27 0 L10 -44 Z" fill="#04D8C1"/>
+            </g>
+            <g transform="translate(182, 60)">
+              <path d="M0 -16 C11 -16 14 -6 14 14 L7 9 L0 14 L-7 9 L-14 14 C-14 -6 -11 -16 0 -16 Z" fill="#EF233C"/>
+              <rect x="-8" y="-5" width="6" height="3" rx="1" fill="#FFCCD5"/>
+              <rect x="2" y="-5" width="6" height="3" rx="1" fill="#FFCCD5"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'mario',
+        title: 'Super Akeyless K Bros.',
+        shortName: 'Super K Bros.',
+        genre: 'NES Platformer • 3 Worlds',
+        file: 'super_akeyless_k.html',
+        badgeColor: '#FBD000',
+        accentGlow: 'rgba(251, 208, 0, 0.25)',
+        description: 'Run, leap over Warp Pipes, smash golden "?" blocks for DFC™ Super-Size shields, and stomp Bug-Goombas across 3 retro worlds!',
+        artworkSVG: `
+          <svg viewBox="0 0 220 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="220" height="120" rx="12" fill="#5C94FC"/>
+            <circle cx="52" cy="28" r="10" fill="#FFFFFF"/>
+            <circle cx="64" cy="25" r="13" fill="#FFFFFF"/>
+            <circle cx="77" cy="28" r="10" fill="#FFFFFF"/>
+            <rect x="0" y="96" width="220" height="24" fill="#C84C0C"/>
+            <rect x="0" y="96" width="220" height="6" fill="#00A800"/>
+            <rect x="98" y="34" width="24" height="24" rx="3" fill="#FBD000" stroke="#451A03" stroke-width="2"/>
+            <text x="110" y="51" text-anchor="middle" font-family="monospace" font-weight="900" font-size="15" fill="#451A03">?</text>
+            <rect x="162" y="66" width="30" height="30" fill="#00A800" stroke="#041E04" stroke-width="2"/>
+            <rect x="159" y="60" width="36" height="9" fill="#80D010" stroke="#041E04" stroke-width="2"/>
+            <g transform="translate(64, 72) rotate(-10) scale(0.36)">
+              <path d="M-44 -44 H-4 L-44 -4 Z" fill="#04D8C1" stroke="#042F2E" stroke-width="4"/>
+              <path d="M-44 4 L-4 44 H-44 Z" fill="#04D8C1" stroke="#042F2E" stroke-width="4"/>
+              <path d="M44 -44 V44 H10 L-27 0 L10 -44 Z" fill="#04D8C1" stroke="#042F2E" stroke-width="4"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'chef',
+        title: 'Akeyless Vault Chef',
+        shortName: 'Vault Chef',
+        genre: 'BurgerTime • 3 Kitchens',
+        file: 'akeyless_vault_chef.html',
+        badgeColor: '#38BDF8',
+        accentGlow: 'rgba(56, 189, 248, 0.25)',
+        description: 'Wear the white chef toque atop Akeyless K! Walk across segmented DFC™ Key pieces to drop them in domino cascades onto pursuing hackers!',
+        artworkSVG: `
+          <svg viewBox="0 0 220 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="220" height="120" rx="12" fill="#060A16"/>
+            <line x1="20" y1="84" x2="200" y2="84" stroke="#04D8C1" stroke-width="4"/>
+            <line x1="42" y1="24" x2="42" y2="96" stroke="#38BDF8" stroke-width="2"/>
+            <line x1="54" y1="24" x2="54" y2="96" stroke="#38BDF8" stroke-width="2"/>
+            <line x1="42" y1="44" x2="54" y2="44" stroke="#38BDF8" stroke-width="2"/>
+            <line x1="42" y1="64" x2="54" y2="64" stroke="#38BDF8" stroke-width="2"/>
+            <rect x="115" y="42" width="54" height="10" rx="5" fill="#04D8C1"/>
+            <circle cx="142" cy="47" r="2.5" fill="#060A16"/>
+            <rect x="112" y="57" width="60" height="8" rx="2" fill="#38BDF8"/>
+            <rect x="115" y="70" width="54" height="9" rx="2" fill="#FBD000"/>
+            <g transform="translate(86, 68) scale(0.32)">
+              <rect x="-24" y="-68" width="52" height="22" rx="8" fill="#FFFFFF"/>
+              <path d="M-44 -44 H-4 L-44 -4 Z" fill="#04D8C1"/>
+              <path d="M-44 4 L-4 44 H-44 Z" fill="#04D8C1"/>
+              <path d="M44 -44 V44 H10 L-27 0 L10 -44 Z" fill="#04D8C1"/>
+            </g>
+          </svg>
+        `
+      },
+      {
+        id: 'kong',
+        title: 'Akeyless Vault Kong',
+        shortName: 'Vault Kong',
+        genre: 'Donkey Kong • 25m–75m',
+        file: 'akeyless_vault_kong.html',
+        badgeColor: '#FB7185',
+        accentGlow: 'rgba(251, 113, 133, 0.25)',
+        description: 'Scale sloped steel girders, leap over rolling Malware Barrels (+100/+300), swing the DFC™ Crypto-Hammer, and pull all 8 Rivets on 75m!',
+        artworkSVG: `
+          <svg viewBox="0 0 220 120" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+            <rect width="220" height="120" rx="12" fill="#05070E"/>
+            <line x1="16" y1="36" x2="196" y2="46" stroke="#E11D48" stroke-width="6"/>
+            <line x1="24" y1="92" x2="204" y2="82" stroke="#E11D48" stroke-width="6"/>
+            <line x1="164" y1="44" x2="164" y2="84" stroke="#38BDF8" stroke-width="2"/>
+            <line x1="174" y1="44" x2="174" y2="84" stroke="#38BDF8" stroke-width="2"/>
+            <rect x="34" y="12" width="28" height="22" rx="6" fill="#991B1B"/>
+            <circle cx="48" cy="10" r="8" fill="#7F1D1D"/>
+            <rect x="42" y="8" width="12" height="3" fill="#FACC15"/>
+            <circle cx="104" cy="34" r="7" fill="#D97706" stroke="#FDE68A" stroke-width="1.5"/>
+            <g transform="translate(88, 72) scale(0.3)">
+              <path d="M-44 -44 H-4 L-44 -4 Z" fill="#04D8C1"/>
+              <path d="M-44 4 L-4 44 H-44 Z" fill="#04D8C1"/>
+              <path d="M44 -44 V44 H10 L-27 0 L10 -44 Z" fill="#04D8C1"/>
+            </g>
+          </svg>
+        `
+      }
+    ];
+
+    const gamesGrid = document.getElementById('gamesGrid');
+    const cabinetOverlay = document.getElementById('cabinetOverlay');
+    const gameFrame = document.getElementById('gameFrame');
+    const activeGameTitle = document.getElementById('activeGameTitle');
+    const activeGameTagline = document.getElementById('activeGameTagline');
+    const quickSwitchBar = document.getElementById('quickSwitchBar');
+    const backToLobbyBtn = document.getElementById('backToLobbyBtn');
+
+    let currentGameId = null;
+
+    function renderCards() {
+      gamesGrid.innerHTML = ARCADE_GAMES.map((g, idx) => `
+        <article class="cartridge-card rounded-2xl p-4 flex flex-col justify-between">
+          <div>
+            <div class="flex items-center justify-between mb-3">
+              <span class="font-arcade text-[8px] text-slate-400">CART #0${idx + 1}</span>
+              <span class="text-[10px] font-bold px-2.5 py-0.5 rounded-full bg-slate-900 border border-slate-700" style="color: ${g.badgeColor}">
+                ${g.genre}
+              </span>
+            </div>
+
+            <div class="w-full h-32 rounded-xl overflow-hidden border border-slate-700/80 mb-3.5 shadow-inner" style="box-shadow: 0 0 20px ${g.accentGlow}">
+              ${g.artworkSVG}
+            </div>
+
+            <h2 class="font-arcade text-xs text-white leading-relaxed mb-2">${g.title}</h2>
+            <p class="text-xs text-slate-300 leading-relaxed mb-4">${g.description}</p>
+          </div>
+
+          <button
+            data-launch-id="${g.id}"
+            class="play-pill w-full py-2.5 px-4 rounded-xl font-arcade text-[10px] leading-none flex items-center justify-center gap-2.5 cursor-pointer"
+          >
+            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
+              <path d="M6 4.5L20 12L6 19.5V4.5Z"/>
+            </svg>
+            <span class="leading-none pt-[1px]">PLAY NOW</span>
+          </button>
+        </article>
+      `).join('');
+
+      document.querySelectorAll('[data-launch-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          launchGame(btn.getAttribute('data-launch-id'));
+        });
+      });
+    }
+
+    function renderQuickSwitchPills() {
+      quickSwitchBar.innerHTML = ARCADE_GAMES.map(g => {
+        const isActive = g.id === currentGameId;
+        return `
+          <button
+            data-switch-id="${g.id}"
+            class="px-2.5 py-1 rounded-lg text-[11px] font-bold transition ${
+              isActive
+                ? 'bg-[#04D8C1] text-[#041318] shadow shadow-[#04D8C1]/40'
+                : 'bg-slate-900 text-slate-300 border border-slate-700 hover:border-[#04D8C1]'
+            }"
+          >
+            ${g.shortName}
+          </button>
+        `;
+      }).join('');
+
+      quickSwitchBar.querySelectorAll('[data-switch-id]').forEach(btn => {
+        btn.addEventListener('click', () => {
+          launchGame(btn.getAttribute('data-switch-id'));
+        });
+      });
+    }
+
+    function launchGame(gameId) {
+      const target = ARCADE_GAMES.find(g => g.id === gameId);
+      if (!target) return;
+
+      currentGameId = target.id;
+      activeGameTitle.textContent = target.title.toUpperCase();
+      activeGameTagline.textContent = target.genre;
+      gameFrame.src = target.file;
+      cabinetOverlay.classList.remove('hidden');
+      renderQuickSwitchPills();
+
+      gameFrame.onload = () => {
+        try {
+          gameFrame.contentWindow.focus();
+        } catch (e) {}
+      };
+    }
+
+    function closeCabinet() {
+      cabinetOverlay.classList.add('hidden');
+      gameFrame.src = 'about:blank';
+      currentGameId = null;
+    }
+
+    backToLobbyBtn.addEventListener('click', closeCabinet);
+
+    window.addEventListener('keydown', (e) => {
+      if (e.key === 'Escape' && !cabinetOverlay.classList.contains('hidden')) {
+        closeCabinet();
+      }
+    });
+
+    renderCards();
+  </script>
+</body>
+</html>

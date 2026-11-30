@@ -1,0 +1,2017 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Akeyless Vault Chef — Retro Zero-Trust BurgerTime Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --akey-teal: #04D8C1;
+      --akey-teal-dark: #029E8D;
+      --arcade-gold: #FBD000;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #070B16;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(4, 216, 193, 0.14) 0%, transparent 55%),
+        linear-gradient(rgba(4, 216, 193, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(4, 216, 193, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .cabinet-panel {
+      background: linear-gradient(180deg, #162038 0%, #0B1120 100%);
+      border: 2px solid #283A5E;
+      box-shadow:
+        0 0 0 2px #02050C,
+        0 10px 28px rgba(0, 0, 0, 0.65),
+        0 0 20px rgba(4, 216, 193, 0.15);
+    }
+
+    .canvas-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      border-radius: 0.85rem;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(4, 216, 193, 0.6), rgba(37, 99, 235, 0.45), rgba(4, 216, 193, 0.6));
+      box-shadow:
+        0 0 26px rgba(4, 216, 193, 0.25),
+        0 12px 32px rgba(0, 0, 0, 0.75);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #050811;
+      border-radius: 0.65rem;
+      touch-action: none;
+    }
+
+    .arcade-btn {
+      background: linear-gradient(180deg, #243352 0%, #131C31 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 3px 0 #020617;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .arcade-btn:hover {
+      border-color: #04D8C1;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #020617;
+    }
+
+    .arcade-btn-primary {
+      background: linear-gradient(180deg, #04D8C1 0%, #029E8D 100%);
+      border: 2px solid #A7F3D0;
+      box-shadow: 0 4px 0 #064E3B, 0 0 18px rgba(4, 216, 193, 0.45);
+      color: #041318;
+    }
+
+    .arcade-btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .arcade-btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #064E3B;
+    }
+
+    .touch-controls {
+      display: none;
+    }
+    @media (pointer: coarse) {
+      .touch-controls {
+        display: flex;
+      }
+    }
+
+    .dpad-btn {
+      background: linear-gradient(180deg, #243352 0%, #131C31 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 3px 0 #020617;
+      touch-action: manipulation;
+    }
+    .dpad-btn:active, .dpad-btn.active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #020617;
+      background: #04D8C1;
+      color: #041318;
+      border-color: #FFFFFF;
+    }
+
+    .spray-btn {
+      background: linear-gradient(180deg, #F59E0B 0%, #B45309 100%);
+      border: 2px solid #FDE68A;
+      box-shadow: 0 4px 0 #451A03;
+      color: #090D16;
+      touch-action: manipulation;
+    }
+    .spray-btn:active, .spray-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #451A03;
+      filter: brightness(1.12);
+    }
+  </style>
+</head>
+<body class="py-1.5 px-2 sm:py-2 sm:px-3">
+
+  <!-- Top Arcade Header & HUD -->
+  <header id="gameHeader" class="w-full max-w-[760px] shrink-0 flex flex-col gap-1">
+    <div class="flex items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Geometric Akeyless K Mark -->
+        <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-md bg-[#04D8C1]/15 border-2 border-[#04D8C1] flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+            <path d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+            <path d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-arcade text-[10px] sm:text-xs text-white truncate">AKEYLESS <span class="text-[#04D8C1]">VAULT CHEF</span></div>
+          <div id="stageSubtitle" class="text-[10px] sm:text-[11px] text-slate-300 font-semibold truncate">STAGE 1 • Dev Secrets Kitchen</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="leaderboardBtn" title="Top 10 Chefs (L)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-amber-300 flex items-center gap-1">
+          <span>★</span><span class="hidden sm:inline">TOP 10</span>
+        </button>
+        <button id="pauseBtn" title="Pause (P)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-cyan-200">
+          <span id="pauseLabel">PAUSE</span>
+        </button>
+        <button id="restartBtn" title="Restart (R)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-slate-200 hidden sm:inline-block">
+          RESET
+        </button>
+        <button id="muteBtn" title="Toggle Chiptune Audio (M)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-[#04D8C1]">
+          <span id="muteLabel">SFX:ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- 5-Column BurgerTime Arcade HUD -->
+    <div class="cabinet-panel rounded-lg px-2.5 py-1.5 grid grid-cols-5 gap-1 items-center text-center font-arcade">
+      <div>
+        <div class="text-[8px] text-slate-400 mb-0.5">1UP</div>
+        <div id="hudScore" class="text-[10px] sm:text-xs text-white">000000</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-amber-300 mb-0.5">HIGH SCORE</div>
+        <div id="hudHigh" class="text-[10px] sm:text-xs text-amber-300">012500</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-cyan-300 mb-0.5">ENTROPY</div>
+        <div id="hudSpray" class="text-[10px] sm:text-xs text-[#04D8C1]">⚡x05</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-emerald-300 mb-0.5">STACKS</div>
+        <div id="hudStacks" class="text-[10px] sm:text-xs text-emerald-300">0/4</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-rose-300 mb-0.5">CHEFS</div>
+        <div id="hudLives" class="text-[10px] sm:text-xs text-[#04D8C1]">K x03</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main BurgerTime Playfield -->
+  <main id="gameMain" class="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden my-1">
+    <div id="canvasShell" class="canvas-shell">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Modal Overlay -->
+      <div id="overlayModal" class="absolute inset-[4px] rounded-[0.65rem] bg-[#050811]/92 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5 text-center z-20 overflow-y-auto">
+        <div id="modalContent" class="w-full max-w-md flex flex-col items-center my-auto"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Controls & Touch D-Pad -->
+  <footer id="gameFooter" class="w-full max-w-[760px] shrink-0 flex flex-col items-center gap-1">
+    <!-- Mobile Touch Gamepad -->
+    <div class="touch-controls w-full justify-between items-center px-2 py-0.5">
+      <div class="grid grid-cols-3 gap-1 w-32">
+        <div></div>
+        <button id="btnUp" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Climb Up">▲</button>
+        <div></div>
+        <button id="btnLeft" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Walk Left">◀</button>
+        <button id="btnDown" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Climb Down">▼</button>
+        <button id="btnRight" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Walk Right">▶</button>
+      </div>
+      <button id="btnSpray" class="spray-btn px-4 h-12 rounded-xl font-arcade text-[10px] flex items-center justify-center" aria-label="Zero-Trust Entropy Spray">
+        ⚡ ENTROPY SPRAY
+      </button>
+    </div>
+
+    <!-- Compact Legend & Keyboard Help -->
+    <div class="cabinet-panel rounded-lg px-3 py-1 w-full flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-300">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span><b class="text-[#04D8C1]">WALK</b> Across Vault Layers to Drop</span>
+        <span><b class="text-amber-300">CRUSH</b> Drop Stacks onto Hackers</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 font-arcade text-[8px] text-cyan-200 shrink-0">
+        <span class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded">ARROWS / WASD</span>
+        <span class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded">SPACE SPRAY</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * AKEYLESS VAULT CHEF (BurgerTime Arcade Clone)
+     * - Walk completely across each Vault Stack Ingredient (Top Key Cap, DFC™ Shredded Policy,
+     *   Secret Payload, and Root Vault Base) to unlatch and drop it!
+     * - Dropping a layer onto another layer below triggers a classic chain-reaction cascade!
+     * - Crush pursuing Hackers (Phisher, MITM, Brute-Force, Shadow-IT) beneath falling layers
+     *   or let them ride a falling layer down for massive bonus points!
+     * - Blast Zero-Trust Entropy Spray (Pepper equivalent) to stun hackers in binary lock!
+     */
+
+    // =========================================================================
+    // 1. 8-BIT BURGERTIME CHIPTUNE SYNTHESIZER & BGM SEQUENCER
+    // =========================================================================
+    class ChefChiptune {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.bgmPlaying = false;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) this.stopBGM();
+        else if (this.bgmPlaying) this.startBGM();
+        return this.muted;
+      }
+
+      startBGM() {
+        this.bgmPlaying = true;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        if (this.muted) return;
+
+        // Jaunty, bouncy classic BurgerTime-inspired arcade ragtime loop
+        const lead = [
+          523.25, 0, 659.25, 587.33, 523.25, 0, 392.00, 0,
+          440.00, 0, 523.25, 493.88, 440.00, 0, 349.23, 0,
+          392.00, 440.00, 493.88, 523.25, 587.33, 0, 659.25, 0,
+          587.33, 523.25, 493.88, 440.00, 392.00, 0, 0, 0,
+          659.25, 0, 783.99, 698.46, 659.25, 0, 523.25, 0,
+          587.33, 0, 698.46, 659.25, 587.33, 0, 493.88, 0,
+          523.25, 587.33, 659.25, 783.99, 880.00, 783.99, 659.25, 587.33,
+          523.25, 0, 392.00, 0, 523.25, 0, 0, 0
+        ];
+        const bass = [
+          130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+          174.61, 0, 220.00, 0, 174.61, 0, 220.00, 0,
+          196.00, 0, 246.94, 0, 196.00, 0, 246.94, 0,
+          196.00, 0, 164.81, 0, 146.83, 0, 196.00, 0,
+          130.81, 0, 196.00, 0, 130.81, 0, 196.00, 0,
+          146.83, 0, 220.00, 0, 196.00, 0, 246.94, 0,
+          130.81, 0, 164.81, 0, 174.61, 0, 196.00, 0,
+          130.81, 0, 196.00, 0, 130.81, 0, 0, 0
+        ];
+
+        this.bgmStep = 0;
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.bgmPlaying || !this.ctx) return;
+          if (typeof game !== 'undefined' && game.state !== 'PLAYING') return;
+
+          const idx = this.bgmStep % lead.length;
+          if (lead[idx] > 0) this.tone(lead[idx], lead[idx], 0.11, 'square', 0.03);
+          if (bass[idx] > 0) this.tone(bass[idx], bass[idx], 0.12, 'triangle', 0.045);
+          this.bgmStep++;
+        }, 145);
+      }
+
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      tone(f1, f2, dur, type = 'square', vol = 0.08, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        } catch (e) {}
+      }
+
+      stepLayer() {
+        this.tone(420, 620, 0.055, 'triangle', 0.08);
+      }
+
+      layerDrop() {
+        this.tone(360, 130, 0.22, 'sawtooth', 0.11);
+      }
+
+      layerLand() {
+        this.tone(150, 75, 0.12, 'triangle', 0.15);
+      }
+
+      squashHacker() {
+        this.tone(520, 1040, 0.12, 'square', 0.11, 0);
+        this.tone(780, 1320, 0.14, 'triangle', 0.11, 0.07);
+      }
+
+      entropySpray() {
+        this.tone(920, 380, 0.18, 'square', 0.1);
+        this.tone(1240, 520, 0.18, 'triangle', 0.09, 0.04);
+      }
+
+      bonusToken() {
+        const notes = [587.33, 783.99, 987.77, 1318.51];
+        notes.forEach((n, i) => this.tone(n, n, 0.08, 'square', 0.1, i * 0.055));
+      }
+
+      playerHit() {
+        const notes = [440, 370, 311, 246, 185];
+        notes.forEach((n, i) => this.tone(n, n * 0.85, 0.11, 'sawtooth', 0.12, i * 0.08));
+      }
+
+      stageClear() {
+        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.48, 0.6];
+        melody.forEach((n, i) => this.tone(n, n, i === 5 ? 0.36 : 0.11, 'square', 0.12, times[i]));
+      }
+    }
+
+    const sfx = new ChefChiptune();
+
+    // =========================================================================
+    // 2. THREE PROGRESSIVE VAULT KITCHEN STAGES
+    // Coordinate Grid: 17 Columns (x = 0..16), 11 Floor Levels (y = 0..10)
+    // - Platforms are horizontal catwalk segments: { y, x1, x2 }
+    // - Ladders connect floors vertically: { x, y1, y2 }
+    // - Stacks are 4 vertical columns of 4 DFC™ Key Pieces each!
+    // =========================================================================
+    const LAYER_TYPES = [
+      { id: 'KEY_BOW',    label: 'DFC™ KEY BOW',   fill: '#04D8C1', trim: '#A7F3D0', dark: '#029E8D' },
+      { id: 'DFC_COLLAR', label: 'SHARD COLLAR',   fill: '#38BDF8', trim: '#BAE6FD', dark: '#0284C7' },
+      { id: 'KEY_TEETH',  label: 'BIT TEETH',      fill: '#FBD000', trim: '#FEF08A', dark: '#B45309' },
+      { id: 'KEY_TIP',    label: 'ROOT KEY TIP',   fill: '#04D8C1', trim: '#A7F3D0', dark: '#029E8D' }
+    ];
+
+    const HACKER_CAST = [
+      { name: 'Phisher',     color: '#EF4444', accent: '#FECACA', speedMult: 1.00 },
+      { name: 'MITM',        color: '#EC4899', accent: '#FBCFE8', speedMult: 0.94 },
+      { name: 'Brute-Force', color: '#F97316', accent: '#FED7AA', speedMult: 1.05 },
+      { name: 'Shadow-IT',   color: '#8B5CF6', accent: '#DDD6FE', speedMult: 0.90 }
+    ];
+
+    const BONUS_ITEMS = [
+      { label: 'DYNAMIC SECRET', points: 500,  color: '#04D8C1' },
+      { label: 'SSH CERT',       points: 1000, color: '#FBD000' },
+      { label: 'ZERO-KNOWLEDGE', points: 1500, color: '#38BDF8' }
+    ];
+
+    const STAGES = [
+      {
+        id: 1,
+        name: "Dev Secrets Kitchen",
+        subtitle: "Assemble 4 Zero-Trust Stacks",
+        hackerSpeed: 2.55,
+        hackerCount: 3,
+        story: "Walk across every Vault layer to drop all 4 Zero-Trust stacks into the trays!",
+        platforms: [
+          { y: 1, x1: 1, x2: 15 },
+          { y: 3, x1: 1, x2: 7 }, { y: 3, x1: 9, x2: 15 },
+          { y: 5, x1: 1, x2: 15 },
+          { y: 7, x1: 1, x2: 7 }, { y: 7, x1: 9, x2: 15 },
+          { y: 9, x1: 1, x2: 15 }
+        ],
+        ladders: [
+          { x: 1,  y1: 1, y2: 9 },
+          { x: 4,  y1: 1, y2: 5 },
+          { x: 4,  y1: 7, y2: 9 },
+          { x: 7,  y1: 1, y2: 3 },
+          { x: 7,  y1: 5, y2: 7 },
+          { x: 9,  y1: 1, y2: 3 },
+          { x: 9,  y1: 5, y2: 7 },
+          { x: 12, y1: 1, y2: 5 },
+          { x: 12, y1: 7, y2: 9 },
+          { x: 15, y1: 1, y2: 9 }
+        ],
+        stackCols: [2.5, 5.5, 10.5, 13.5],
+        stackStartYs: [
+          [1, 3, 5, 9],
+          [1, 5, 7, 9],
+          [1, 3, 5, 9],
+          [1, 5, 7, 9]
+        ],
+        trayY: 10.35,
+        playerStart: { x: 8, y: 5 },
+        hackerSpawns: [
+          { x: 1, y: 1 },
+          { x: 15, y: 1 },
+          { x: 1, y: 9 },
+          { x: 15, y: 9 }
+        ]
+      },
+      {
+        id: 2,
+        name: "Multi-Cloud Stack",
+        subtitle: "Cross-Region Catwalks",
+        hackerSpeed: 2.95,
+        hackerCount: 4,
+        story: "4 hackers patrol the multi-cloud catwalks. Lure them under falling layers for 2x–8x crush combos!",
+        platforms: [
+          { y: 1, x1: 1, x2: 7 }, { y: 1, x1: 9, x2: 15 },
+          { y: 3, x1: 1, x2: 15 },
+          { y: 5, x1: 1, x2: 4 }, { y: 5, x1: 6, x2: 10 }, { y: 5, x1: 12, x2: 15 },
+          { y: 7, x1: 1, x2: 15 },
+          { y: 9, x1: 1, x2: 15 }
+        ],
+        ladders: [
+          { x: 1,  y1: 1, y2: 9 },
+          { x: 4,  y1: 1, y2: 5 },
+          { x: 4,  y1: 7, y2: 9 },
+          { x: 6,  y1: 3, y2: 7 },
+          { x: 8,  y1: 5, y2: 9 },
+          { x: 10, y1: 3, y2: 7 },
+          { x: 12, y1: 1, y2: 5 },
+          { x: 12, y1: 7, y2: 9 },
+          { x: 15, y1: 1, y2: 9 }
+        ],
+        stackCols: [2.5, 5.5, 10.5, 13.5],
+        stackStartYs: [
+          [1, 3, 7, 9],
+          [1, 3, 7, 9],
+          [1, 3, 7, 9],
+          [1, 3, 7, 9]
+        ],
+        trayY: 10.35,
+        playerStart: { x: 8, y: 7 },
+        hackerSpawns: [
+          { x: 1, y: 1 },
+          { x: 15, y: 1 },
+          { x: 1, y: 9 },
+          { x: 15, y: 9 }
+        ]
+      },
+      {
+        id: 3,
+        name: "Zero-Trust Core",
+        subtitle: "Master Vault Assembly",
+        hackerSpeed: 3.3,
+        hackerCount: 4,
+        story: "Final Vault Core! Drop all 4 Zero-Trust stacks to seal the vault forever!",
+        platforms: [
+          { y: 1, x1: 1, x2: 15 },
+          { y: 3, x1: 1, x2: 4 }, { y: 3, x1: 6, x2: 10 }, { y: 3, x1: 12, x2: 15 },
+          { y: 5, x1: 1, x2: 15 },
+          { y: 7, x1: 1, x2: 4 }, { y: 7, x1: 6, x2: 10 }, { y: 7, x1: 12, x2: 15 },
+          { y: 9, x1: 1, x2: 15 }
+        ],
+        ladders: [
+          { x: 1,  y1: 1, y2: 9 },
+          { x: 4,  y1: 1, y2: 3 },
+          { x: 4,  y1: 5, y2: 7 },
+          { x: 6,  y1: 3, y2: 9 },
+          { x: 8,  y1: 1, y2: 5 },
+          { x: 10, y1: 3, y2: 9 },
+          { x: 12, y1: 1, y2: 3 },
+          { x: 12, y1: 5, y2: 7 },
+          { x: 15, y1: 1, y2: 9 }
+        ],
+        stackCols: [2.5, 5.5, 10.5, 13.5],
+        stackStartYs: [
+          [1, 5, 7, 9],
+          [1, 3, 5, 9],
+          [1, 3, 5, 9],
+          [1, 5, 7, 9]
+        ],
+        trayY: 10.35,
+        playerStart: { x: 8, y: 5 },
+        hackerSpawns: [
+          { x: 1, y: 1 },
+          { x: 15, y: 1 },
+          { x: 1, y: 9 },
+          { x: 15, y: 9 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. TOP 10 VAULT CHEFS LEADERBOARD
+    // =========================================================================
+    const DEFAULT_LEADERBOARD = [
+      { id: 'c1', name: 'Shai Konforti', score: 12500, stage: 3 },
+      { id: 'c2', name: 'Oded Hareven', score: 10800, stage: 3 },
+      { id: 'c3', name: 'Refael Angel', score: 9400, stage: 3 },
+      { id: 'c4', name: 'Zero-Trust Chef K', score: 8150, stage: 3 },
+      { id: 'c5', name: 'DFC Stack Master', score: 6900, stage: 2 },
+      { id: 'c6', name: 'Entropy Blaster', score: 5600, stage: 2 },
+      { id: 'c7', name: 'KubeVault Baker', score: 4400, stage: 2 },
+      { id: 'c8', name: 'Dynamic Secret Cook', score: 3200, stage: 1 },
+      { id: 'c9', name: 'IAM Sous-Chef', score: 2100, stage: 1 },
+      { id: 'c10', name: 'DevSecOps Trainee', score: 1200, stage: 1 }
+    ];
+
+    let leaderboard = DEFAULT_LEADERBOARD.map(e => ({ ...e }));
+    let highScore = leaderboard[0].score;
+    let lastSavedId = null;
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function qualifiesForTop10(score) {
+      if (score <= 0) return false;
+      if (leaderboard.length < 10) return true;
+      return score > leaderboard[leaderboard.length - 1].score;
+    }
+
+    function submitScore(fullName, score, stageNum) {
+      const clean = (fullName || '').trim().slice(0, 26) || 'Chef Akeyless K';
+      const id = `chef-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      leaderboard.push({ id, name: clean, score: Math.floor(score), stage: stageNum });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 10);
+      lastSavedId = id;
+      if (leaderboard[0].score > highScore) highScore = leaderboard[0].score;
+      updateHUD();
+      return leaderboard.findIndex(e => e.id === id) + 1;
+    }
+
+    function renderLeaderboardHTML(highlightId = null, maxH = 'max-h-36') {
+      const rows = leaderboard.map((entry, idx) => {
+        const rank = idx + 1;
+        const isYou = highlightId && entry.id === highlightId;
+        const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1 rounded text-[11px] ${
+            isYou ? 'bg-[#04D8C1]/25 border border-[#04D8C1] text-white' : 'bg-slate-900/80 border border-slate-800 text-slate-200'
+          }">
+            <div class="flex items-center gap-2 min-w-0 pr-2">
+              <span class="font-arcade text-[9px] w-6 shrink-0">${badge}</span>
+              <span class="font-bold truncate ${isYou ? 'text-[#38F6E0]' : ''}">${escapeHTML(entry.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 font-arcade text-[9px]">
+              <span class="text-slate-400">S${entry.stage}</span>
+              <span class="text-amber-300">${String(entry.score).padStart(6, '0')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full text-left mb-3">
+          <div class="flex justify-between font-arcade text-[8px] text-slate-400 px-1 mb-1">
+            <span>TOP 10 VAULT CHEFS</span>
+            <span>SCORE</span>
+          </div>
+          <div class="flex flex-col gap-1 ${maxH} overflow-y-auto pr-0.5">${rows}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. DOM REFERENCES & GAME STATE
+    // =========================================================================
+    const gameHeader = document.getElementById('gameHeader');
+    const gameFooter = document.getElementById('gameFooter');
+    const canvasShell = document.getElementById('canvasShell');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const stageSubtitle = document.getElementById('stageSubtitle');
+    const hudScore = document.getElementById('hudScore');
+    const hudHigh = document.getElementById('hudHigh');
+    const hudSpray = document.getElementById('hudSpray');
+    const hudStacks = document.getElementById('hudStacks');
+    const hudLives = document.getElementById('hudLives');
+    const overlayModal = document.getElementById('overlayModal');
+    const modalContent = document.getElementById('modalContent');
+    const leaderboardBtn = document.getElementById('leaderboardBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseLabel = document.getElementById('pauseLabel');
+    const restartBtn = document.getElementById('restartBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteLabel = document.getElementById('muteLabel');
+
+    const GRID_COLS = 17;
+    const GRID_ROWS = 11.4;
+    const LAYER_HALF_W = 1.15; // Width of each ingredient slab = 2.3 grid units (5 walkable segments!)
+    const SEGMENTS = 5;
+
+    const game = {
+      state: 'START', // START, READY, PLAYING, PAUSED, LEADERBOARD, DYING, STAGE_CLEAR, GAME_OVER, VICTORY
+      prevState: null,
+      stageIndex: 0,
+      score: 0,
+      lives: 3,
+      sprays: 5,
+      globalTime: 0,
+      readyTimer: 0,
+      deathTimer: 0,
+      layersDroppedCount: 0,
+      bonusItem: null,
+      bonusSpawnTimer: 12,
+      sprayClouds: [],
+      layers: [],
+      hackers: [],
+      popups: [],
+      particles: [],
+      player: null
+    };
+
+    const input = {
+      up: false,
+      down: false,
+      left: false,
+      right: false
+    };
+
+    // =========================================================================
+    // 5. STAGE INITIALIZATION & TOPOLOGY HELPERS
+    // =========================================================================
+    function buildStage(stageIdx) {
+      game.stageIndex = stageIdx;
+      const st = STAGES[stageIdx];
+      game.layers = [];
+      game.sprayClouds = [];
+      game.popups = [];
+      game.particles = [];
+      game.bonusItem = null;
+      game.bonusSpawnTimer = 11;
+      game.layersDroppedCount = 0;
+
+      // Build 4 Vertical Stacks of 4 DFC™ Key Pieces each
+      st.stackCols.forEach((colX, sIdx) => {
+        const ys = st.stackStartYs[sIdx];
+        ys.forEach((floorY, orderIdx) => {
+          game.layers.push({
+            stackIdx: sIdx,
+            orderIdx, // 0 = Top Key Bow, 1 = Shard Collar, 2 = Bit Teeth, 3 = Root Key Tip
+            type: LAYER_TYPES[orderIdx],
+            x: colX,
+            y: floorY,
+            vy: 0,
+            state: 'IDLE', // IDLE, FALLING, SETTLED
+            segments: [false, false, false, false, false],
+            riders: [], // Hackers riding this falling piece
+            crushCount: 0,
+            floorsToDrop: 1 // Classic BurgerTime: drops 1 floor normally, +1 extra floor per rider!
+          });
+        });
+      });
+
+      resetActors();
+      updateHUD();
+      sfx.startBGM();
+    }
+
+    function resetActors() {
+      const st = STAGES[game.stageIndex];
+      game.sprayClouds = [];
+      game.player = {
+        x: st.playerStart.x,
+        y: st.playerStart.y,
+        facing: 1,
+        climbing: false,
+        walkPhase: 0,
+        sprayCooldown: 0
+      };
+
+      game.hackers = [];
+      for (let i = 0; i < st.hackerCount; i++) {
+        const spawn = st.hackerSpawns[i % st.hackerSpawns.length];
+        const cast = HACKER_CAST[i % HACKER_CAST.length];
+        game.hackers.push({
+          idx: i,
+          cast,
+          x: spawn.x,
+          y: spawn.y,
+          dirX: spawn.x < 8 ? 1 : -1,
+          dirY: 0,
+          stunTimer: 0,
+          respawnTimer: 0,
+          ridingLayer: null,
+          walkPhase: i * 1.3
+        });
+      }
+    }
+
+    function isOnPlatform(x, y, tol = 0.08) {
+      const st = STAGES[game.stageIndex];
+      for (const p of st.platforms) {
+        if (Math.abs(y - p.y) <= tol && x >= p.x1 - 0.05 && x <= p.x2 + 0.05) {
+          return p;
+        }
+      }
+      return null;
+    }
+
+    function findLadderAt(x, y, dirY = 0, tolX = 0.34) {
+      const st = STAGES[game.stageIndex];
+      let best = null;
+      let bestDist = Infinity;
+      for (const lad of st.ladders) {
+        const dx = Math.abs(x - lad.x);
+        if (dx <= tolX) {
+          const canGoUp = dirY < 0 && y > lad.y1 + 0.02 && y <= lad.y2 + 0.08;
+          const canGoDown = dirY > 0 && y >= lad.y1 - 0.08 && y < lad.y2 - 0.02;
+          const onLadderBody = dirY === 0 && y >= lad.y1 - 0.05 && y <= lad.y2 + 0.05;
+          if ((canGoUp || canGoDown || onLadderBody) && dx < bestDist) {
+            bestDist = dx;
+            best = lad;
+          }
+        }
+      }
+      return best;
+    }
+
+    function isLadderAtExact(x, y) {
+      const st = STAGES[game.stageIndex];
+      for (const lad of st.ladders) {
+        if (Math.abs(x - lad.x) <= 0.14 && y >= lad.y1 - 0.05 && y <= lad.y2 + 0.05) {
+          return lad;
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 6. HUD & RETRO MODALS
+    // =========================================================================
+    function renderLogoMarkSVG(size = 24) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+          <path d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+          <path d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+        </svg>
+      `;
+    }
+
+    function getCompletedStacksCount() {
+      let done = 0;
+      for (let s = 0; s < 4; s++) {
+        const stackLayers = game.layers.filter(l => l.stackIdx === s);
+        if (stackLayers.length === 4 && stackLayers.every(l => l.state === 'SETTLED')) {
+          done++;
+        }
+      }
+      return done;
+    }
+
+    function updateHUD() {
+      const st = STAGES[game.stageIndex];
+      stageSubtitle.textContent = `STAGE ${st.id} • ${st.name}`;
+      hudScore.textContent = String(game.score).padStart(6, '0');
+      if (game.score > highScore) highScore = game.score;
+      hudHigh.textContent = String(highScore).padStart(6, '0');
+      hudSpray.textContent = `⚡x${String(game.sprays).padStart(2, '0')}`;
+      hudStacks.textContent = `${getCompletedStacksCount()}/4`;
+      hudLives.textContent = `K x${String(Math.max(0, game.lives)).padStart(2, '0')}`;
+    }
+
+    function hideModal() {
+      overlayModal.classList.add('hidden');
+    }
+
+    function renderEndScreen({ isVictory, hasSaved = false, savedRank = 0 }) {
+      const st = STAGES[game.stageIndex];
+      const canSave = !hasSaved && qualifiesForTop10(game.score);
+
+      const banner = isVictory
+        ? `
+          <div class="mb-1">${renderLogoMarkSVG(30)}</div>
+          <div class="font-arcade text-[9px] text-[#04D8C1] mb-1">VAULTS ASSEMBLED!</div>
+          <h2 class="font-arcade text-sm sm:text-base text-amber-300 mb-1.5">MASTER ZERO-TRUST CHEF!</h2>
+        `
+        : `
+          <div class="font-arcade text-[9px] text-rose-400 mb-1">KITCHEN BREACHED</div>
+          <h2 class="font-arcade text-sm sm:text-base text-white mb-1.5">GAME OVER</h2>
+        `;
+
+      const formHTML = canSave
+        ? `
+          <form id="chefScoreForm" class="w-full bg-[#04D8C1]/15 border-2 border-[#04D8C1] rounded-lg p-2.5 mb-2.5 text-left">
+            <label for="chefFullNameInput" class="block font-arcade text-[8px] text-[#38F6E0] mb-1.5">
+              TOP 10 RECORD! ENTER YOUR FULL NAME:
+            </label>
+            <div class="flex gap-1.5">
+              <input
+                id="chefFullNameInput"
+                type="text"
+                maxlength="26"
+                required
+                placeholder="Your Full Name"
+                autocomplete="name"
+                class="flex-1 min-w-0 bg-slate-950 border border-cyan-400/60 focus:border-[#04D8C1] focus:outline-none rounded px-2.5 py-1.5 text-xs text-white"
+              />
+              <button type="submit" class="arcade-btn-primary px-3 py-1.5 rounded font-arcade text-[9px] shrink-0">SAVE</button>
+            </div>
+          </form>
+        `
+        : hasSaved
+        ? `<div class="w-full bg-emerald-500/20 border border-emerald-400 rounded px-2.5 py-1.5 mb-2.5 font-arcade text-[9px] text-emerald-300">SAVED AT RANK #${savedRank}!</div>`
+        : '';
+
+      modalContent.innerHTML = `
+        ${banner}
+        <div class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 mb-2.5 font-arcade text-[10px] flex justify-around">
+          <div><span class="text-slate-400 block text-[8px]">FINAL SCORE</span><span class="text-amber-300">${String(game.score).padStart(6, '0')}</span></div>
+          <div><span class="text-slate-400 block text-[8px]">STAGE</span><span class="text-cyan-300">${st.id} / 3</span></div>
+        </div>
+        ${formHTML}
+        ${renderLeaderboardHTML(hasSaved ? lastSavedId : null, 'max-h-32')}
+        <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px] sm:text-xs">
+          ${isVictory ? 'COOK AGAIN (STAGE 1)' : 'TRY AGAIN (STAGE 1)'}
+        </button>
+      `;
+
+      const form = document.getElementById('chefScoreForm');
+      if (form) {
+        const inp = document.getElementById('chefFullNameInput');
+        if (inp) setTimeout(() => inp.focus(), 40);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rank = submitScore(inp.value, game.score, st.id);
+          renderEndScreen({ isVictory, hasSaved: true, savedRank: rank });
+        });
+      }
+
+      document.getElementById('modalPrimaryBtn').onclick = () => startFreshRun();
+    }
+
+    function showModal(type) {
+      overlayModal.classList.remove('hidden');
+      const st = STAGES[game.stageIndex];
+
+      if (type === 'START') {
+        modalContent.innerHTML = `
+          <div class="flex items-center justify-center gap-2 mb-1">
+            ${renderLogoMarkSVG(28)}
+            <span class="font-arcade text-xs sm:text-sm text-white">AKEYLESS <span class="text-[#04D8C1]">VAULT CHEF</span></span>
+          </div>
+          <div class="font-arcade text-[8px] text-amber-300 mb-2">ZERO-TRUST BURGERTIME ARCADE</div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-2.5">
+            Walk across every <b class="text-[#04D8C1]">Vault Layer</b> to drop all 4 Zero-Trust stacks into the trays! Crush pursuing hackers beneath falling layers or stun them with <b class="text-amber-300">Entropy Spray</b>!
+          </p>
+          ${renderLeaderboardHTML(lastSavedId, 'max-h-32')}
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px] sm:text-xs">
+            START SHIFT (STAGE 1)
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => startFreshRun();
+      } else if (type === 'LEADERBOARD') {
+        modalContent.innerHTML = `
+          <div class="flex items-center justify-center gap-2 mb-1.5">
+            ${renderLogoMarkSVG(24)}
+            <h2 class="font-arcade text-xs text-amber-300">TOP 10 VAULT CHEFS</h2>
+          </div>
+          ${renderLeaderboardHTML(lastSavedId, 'max-h-48')}
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px]">
+            ${game.prevState === 'PLAYING' ? 'RESUME SHIFT' : 'CLOSE'}
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => closeLeaderboard();
+      } else if (type === 'PAUSED') {
+        modalContent.innerHTML = `
+          <div class="mb-2">${renderLogoMarkSVG(30)}</div>
+          <h2 class="font-arcade text-sm text-white mb-2">SHIFT PAUSED</h2>
+          <p class="text-xs text-slate-300 mb-4">Press P or Resume to return to the Vault Kitchen.</p>
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px]">
+            RESUME
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => togglePause();
+      } else if (type === 'STAGE_CLEAR') {
+        const nextSt = STAGES[game.stageIndex + 1];
+        modalContent.innerHTML = `
+          <div class="mb-1.5">${renderLogoMarkSVG(28)}</div>
+          <div class="font-arcade text-[9px] text-emerald-400 mb-1">ALL 4 STACKS ASSEMBLED!</div>
+          <h2 class="font-arcade text-xs sm:text-sm text-white mb-1.5">STAGE ${st.id} COMPLETE</h2>
+          <p class="text-xs text-slate-300 mb-3">${nextSt.story}</p>
+          <div class="font-arcade text-[10px] text-amber-300 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 mb-3">
+            SCORE: ${String(game.score).padStart(6, '0')}
+          </div>
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px]">
+            NEXT: STAGE ${nextSt.id}
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => {
+          hideModal();
+          buildStage(game.stageIndex + 1);
+          game.state = 'READY';
+          game.readyTimer = 1.4;
+        };
+      } else if (type === 'GAME_OVER') {
+        renderEndScreen({ isVictory: false });
+      } else if (type === 'VICTORY') {
+        renderEndScreen({ isVictory: true });
+      }
+    }
+
+    function openLeaderboard() {
+      if (game.state === 'LEADERBOARD') {
+        closeLeaderboard();
+        return;
+      }
+      game.prevState = game.state;
+      game.state = 'LEADERBOARD';
+      showModal('LEADERBOARD');
+    }
+
+    function closeLeaderboard() {
+      const prev = game.prevState || 'START';
+      game.prevState = null;
+      if (prev === 'PLAYING') {
+        hideModal();
+        game.state = 'PLAYING';
+      } else {
+        game.state = prev;
+        showModal(prev);
+      }
+    }
+
+    function startFreshRun() {
+      sfx.init();
+      hideModal();
+      game.score = 0;
+      game.lives = 3;
+      game.sprays = 5;
+      pauseLabel.textContent = 'PAUSE';
+      buildStage(0);
+      game.state = 'READY';
+      game.readyTimer = 1.4;
+    }
+
+    function togglePause() {
+      if (game.state === 'PLAYING') {
+        game.state = 'PAUSED';
+        pauseLabel.textContent = 'RESUME';
+        showModal('PAUSED');
+      } else if (game.state === 'PAUSED') {
+        hideModal();
+        pauseLabel.textContent = 'PAUSE';
+        game.state = 'PLAYING';
+      }
+    }
+
+    // =========================================================================
+    // 7. POPUPS, PARTICLES & ENTROPY SPRAY ACTION
+    // =========================================================================
+    function addPopup(x, y, text, color = '#04D8C1') {
+      game.popups.push({ x, y, text, color, life: 1.0 });
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 1.5 + Math.random() * 3.2;
+        game.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd,
+          color,
+          life: 0.45 + Math.random() * 0.2
+        });
+      }
+    }
+
+    function fireEntropySpray() {
+      sfx.init();
+      if (game.state !== 'PLAYING' || !game.player) return;
+      if (game.sprays <= 0 || game.player.sprayCooldown > 0) return;
+
+      game.sprays--;
+      game.player.sprayCooldown = 0.45;
+      sfx.entropySpray();
+      updateHUD();
+
+      const p = game.player;
+      const sprayX = p.x + p.facing * 1.15;
+      const sprayY = p.y - 0.35;
+
+      game.sprayClouds.push({
+        x: sprayX,
+        y: sprayY,
+        dir: p.facing,
+        life: 0.65
+      });
+
+      // Stun any hacker inside the spray blast radius
+      for (const h of game.hackers) {
+        if (h.respawnTimer <= 0 && Math.abs(h.x - sprayX) < 1.55 && Math.abs(h.y - p.y) < 0.9) {
+          h.stunTimer = 4.2;
+          addPopup(h.x, h.y - 0.7, 'LOCKED!', '#38BDF8');
+          spawnParticles(h.x, h.y - 0.3, '#04D8C1', 10);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. CHEF PLAYER, VAULT LAYERS & HACKER AI UPDATES
+    // =========================================================================
+    function updatePlayer(dt) {
+      const p = game.player;
+      const speedX = 4.2;
+      const speedY = 3.3;
+
+      if (p.sprayCooldown > 0) p.sprayCooldown = Math.max(0, p.sprayCooldown - dt);
+
+      let moved = false;
+
+      // Vertical ladder climbing
+      if (input.up || input.down) {
+        const dirY = input.up ? -1 : 1;
+        const lad = findLadderAt(p.x, p.y, dirY, 0.34);
+        if (lad) {
+          // Snap smoothly onto ladder X
+          p.x += (lad.x - p.x) * Math.min(1, dt * 22);
+          p.y += dirY * speedY * dt;
+          p.y = Math.max(lad.y1, Math.min(lad.y2, p.y));
+          p.climbing = true;
+          moved = true;
+        }
+      }
+
+      // Horizontal catwalk walking
+      if (input.left || input.right) {
+        const dirX = input.left ? -1 : 1;
+        const plat = isOnPlatform(p.x, p.y, 0.16);
+        if (plat) {
+          p.y = plat.y;
+          p.climbing = false;
+          p.facing = dirX;
+          p.x += dirX * speedX * dt;
+          p.x = Math.max(plat.x1, Math.min(plat.x2, p.x));
+          moved = true;
+        }
+      }
+
+      if (moved) {
+        p.walkPhase += dt * 15;
+      }
+
+      // Collect Bonus Dynamic Secret Item
+      if (game.bonusItem && Math.hypot(p.x - game.bonusItem.x, p.y - game.bonusItem.y) < 0.65) {
+        const pts = game.bonusItem.spec.points;
+        game.score += pts;
+        game.sprays++;
+        sfx.bonusToken();
+        addPopup(game.bonusItem.x, game.bonusItem.y - 0.5, `${game.bonusItem.spec.label} +${pts}`, game.bonusItem.spec.color);
+        spawnParticles(game.bonusItem.x, game.bonusItem.y - 0.3, game.bonusItem.spec.color, 14);
+        game.bonusItem = null;
+        updateHUD();
+      }
+
+      // Walk across DFC™ Key Pieces to depress their 5 segments
+      for (const layer of game.layers) {
+        if (layer.state !== 'IDLE') continue;
+        if (Math.abs(p.y - layer.y) < 0.14 && Math.abs(p.x - layer.x) <= LAYER_HALF_W + 0.1) {
+          const relX = (p.x - (layer.x - LAYER_HALF_W)) / (LAYER_HALF_W * 2);
+          const segIdx = Math.max(0, Math.min(SEGMENTS - 1, Math.floor(relX * SEGMENTS)));
+          if (!layer.segments[segIdx]) {
+            layer.segments[segIdx] = true;
+            game.score += 10;
+            sfx.stepLayer();
+            updateHUD();
+
+            if (layer.segments.every(Boolean)) {
+              triggerLayerDrop(layer);
+            }
+          }
+        }
+      }
+    }
+
+    function triggerLayerDrop(layer, forcedFloors = null) {
+      layer.state = 'FALLING';
+      layer.vy = 5.6;
+      layer.segments = [false, false, false, false, false];
+      layer.crushCount = 0;
+
+      // Pick up any hackers currently standing directly on top of this piece!
+      layer.riders = [];
+      for (const h of game.hackers) {
+        if (h.respawnTimer <= 0 && !h.ridingLayer && Math.abs(h.y - layer.y) < 0.28 && Math.abs(h.x - layer.x) <= LAYER_HALF_W + 0.14) {
+          h.ridingLayer = layer;
+          layer.riders.push(h);
+        }
+      }
+
+      // Authentic BurgerTime rule: normally drops 1 catwalk level; each hacker riding adds +1 extra level!
+      layer.floorsToDrop = forcedFloors !== null ? forcedFloors : (1 + layer.riders.length);
+
+      sfx.layerDrop();
+      game.score += 50;
+
+      if (layer.riders.length > 0) {
+        const riderBonus = 500 * layer.riders.length;
+        game.score += riderBonus;
+        addPopup(layer.x, layer.y - 0.5, `RIDER DROP +${riderBonus}!`, '#FBD000');
+      }
+      updateHUD();
+    }
+
+    function getTrayStackTargetY(stackIdx, orderIdx) {
+      const st = STAGES[game.stageIndex];
+      // Count how many pieces in this stack with a higher orderIdx (lower piece) are already SETTLED
+      let settledBelow = 0;
+      for (const l of game.layers) {
+        if (l.stackIdx === stackIdx && l.orderIdx > orderIdx && l.state === 'SETTLED') {
+          settledBelow++;
+        }
+      }
+      return st.trayY - settledBelow * 0.27;
+    }
+
+    function updateLayers(dt) {
+      const st = STAGES[game.stageIndex];
+
+      // Process layers from bottom-most to top-most so chain-reaction collisions resolve cleanly in order
+      const orderedLayers = [...game.layers].sort((a, b) => b.y - a.y);
+
+      for (const layer of orderedLayers) {
+        if (layer.state !== 'FALLING') continue;
+
+        const prevY = layer.y;
+        layer.y += layer.vy * dt;
+
+        // Carry any riding hackers down with the piece
+        for (const rider of layer.riders) {
+          rider.y = layer.y;
+        }
+
+        // Crush any non-riding hackers hit by the falling piece!
+        for (const h of game.hackers) {
+          if (h.respawnTimer <= 0 && !h.ridingLayer) {
+            if (Math.abs(h.x - layer.x) <= LAYER_HALF_W + 0.14 && h.y >= prevY - 0.12 && h.y <= layer.y + 0.28) {
+              layer.crushCount++;
+              const crushPts = 250 * Math.pow(2, layer.crushCount - 1);
+              game.score += crushPts;
+              sfx.squashHacker();
+              addPopup(h.x, h.y - 0.5, `CRUSH +${crushPts}!`, '#04D8C1');
+              spawnParticles(h.x, h.y - 0.3, h.cast.color, 14);
+              h.respawnTimer = 3.2;
+              h.stunTimer = 0;
+              updateHUD();
+            }
+          }
+        }
+
+        // 1. Check collision with another piece in the same stack column!
+        let collidedOther = false;
+        for (const other of game.layers) {
+          if (other === layer || other.stackIdx !== layer.stackIdx) continue;
+
+          if (other.state === 'IDLE' && prevY < other.y - 0.1 && layer.y >= other.y - 0.24) {
+            // Classic BurgerTime Domino Cascade:
+            // Knock the lower IDLE piece loose, and this upper piece takes its spot on the floor!
+            const vacatedFloorY = other.y;
+            triggerLayerDrop(other, 1);
+
+            layer.floorsToDrop = Math.max(0, layer.floorsToDrop - 1);
+            if (layer.floorsToDrop === 0) {
+              layer.y = vacatedFloorY;
+              layer.state = 'IDLE';
+              layer.vy = 0;
+              layer.segments = [false, false, false, false, false];
+              sfx.layerLand();
+              releaseRiders(layer);
+            } else {
+              // Still has rider weight momentum left to keep falling past this floor!
+              layer.y = vacatedFloorY + 0.05;
+            }
+            collidedOther = true;
+            break;
+          } else if (other.state === 'SETTLED' && layer.y >= other.y - 0.27) {
+            // Settle neatly on top of the settled piece in the tray!
+            layer.y = other.y - 0.27;
+            layer.state = 'SETTLED';
+            layer.vy = 0;
+            layer.floorsToDrop = 0;
+            sfx.layerLand();
+            releaseRiders(layer);
+            game.score += 100;
+            spawnParticles(layer.x, layer.y, '#04D8C1', 10);
+            updateHUD();
+            collidedOther = true;
+            break;
+          }
+        }
+
+        if (collidedOther) continue;
+
+        // 2. Check if the falling piece crosses a catwalk floor beneath its column
+        for (const plat of st.platforms) {
+          if (plat.y > prevY + 0.15 && layer.y >= plat.y && layer.x >= plat.x1 && layer.x <= plat.x2) {
+            layer.floorsToDrop = Math.max(0, layer.floorsToDrop - 1);
+            if (layer.floorsToDrop === 0) {
+              // Stop on this catwalk floor (classic 1-floor drop!)
+              layer.y = plat.y;
+              layer.state = 'IDLE';
+              layer.vy = 0;
+              layer.segments = [false, false, false, false, false];
+              sfx.layerLand();
+              releaseRiders(layer);
+            }
+            break;
+          }
+        }
+
+        // 3. Check if it reaches the bottom Vault Tray!
+        const targetTrayY = getTrayStackTargetY(layer.stackIdx, layer.orderIdx);
+        if (layer.state === 'FALLING' && layer.y >= targetTrayY) {
+          layer.y = targetTrayY;
+          layer.state = 'SETTLED';
+          layer.vy = 0;
+          layer.floorsToDrop = 0;
+          sfx.layerLand();
+          releaseRiders(layer);
+          game.score += 100;
+          spawnParticles(layer.x, layer.y, '#04D8C1', 10);
+          updateHUD();
+        }
+      }
+
+      // Check Stage Clear (All 16 pieces across 4 DFC™ Keys settled!)
+      if (game.state === 'PLAYING' && getCompletedStacksCount() === 4) {
+        const clearBonus = 1000 * st.id;
+        game.score += clearBonus;
+        updateHUD();
+        sfx.stopBGM();
+        sfx.stageClear();
+        if (game.stageIndex + 1 < STAGES.length) {
+          game.state = 'STAGE_CLEAR';
+          showModal('STAGE_CLEAR');
+        } else {
+          game.state = 'VICTORY';
+          showModal('VICTORY');
+        }
+      }
+    }
+
+    function releaseRiders(layer) {
+      for (const rider of layer.riders) {
+        rider.ridingLayer = null;
+        rider.respawnTimer = 2.8;
+        game.score += 500;
+        addPopup(rider.x, rider.y - 0.6, 'STACKED +500!', '#FBD000');
+        spawnParticles(rider.x, rider.y - 0.3, '#FBD000', 14);
+      }
+      layer.riders = [];
+      updateHUD();
+    }
+
+    function updateHackers(dt) {
+      const st = STAGES[game.stageIndex];
+      const p = game.player;
+
+      for (const h of game.hackers) {
+        if (h.respawnTimer > 0) {
+          h.respawnTimer -= dt;
+          if (h.respawnTimer <= 0) {
+            const sp = st.hackerSpawns[h.idx % st.hackerSpawns.length];
+            h.x = sp.x;
+            h.y = sp.y;
+            h.dirX = sp.x < 8 ? 1 : -1;
+            h.dirY = 0;
+            h.stunTimer = 0;
+            h.ridingLayer = null;
+          }
+          continue;
+        }
+
+        if (h.ridingLayer) continue;
+
+        if (h.stunTimer > 0) {
+          h.stunTimer = Math.max(0, h.stunTimer - dt);
+          continue;
+        }
+
+        const spd = st.hackerSpeed * h.cast.speedMult;
+        h.walkPhase += dt * 12;
+
+        // If currently climbing a ladder
+        if (h.dirY !== 0) {
+          const lad = isLadderAtExact(h.x, h.y);
+          if (!lad) {
+            h.dirY = 0;
+            h.dirX = p.x >= h.x ? 1 : -1;
+          } else {
+            h.y += h.dirY * (spd * 0.85) * dt;
+            // Check if reached a platform intersection to turn toward Chef K
+            const plat = isOnPlatform(h.x, h.y, 0.08);
+            if (plat && Math.abs(h.y - p.y) < 0.25) {
+              h.y = plat.y;
+              h.dirY = 0;
+              h.dirX = p.x >= h.x ? 1 : -1;
+            } else if (h.dirY < 0 && h.y <= lad.y1) {
+              h.y = lad.y1;
+              h.dirY = 0;
+              h.dirX = p.x >= h.x ? 1 : -1;
+            } else if (h.dirY > 0 && h.y >= lad.y2) {
+              h.y = lad.y2;
+              h.dirY = 0;
+              h.dirX = p.x >= h.x ? 1 : -1;
+            }
+          }
+        } else {
+          // Walking horizontally on a platform
+          const plat = isOnPlatform(h.x, h.y, 0.14);
+          if (plat) {
+            h.y = plat.y;
+            h.x += h.dirX * spd * dt;
+
+            // Check if at a ladder and Chef K is on a different floor
+            const lad = isLadderAtExact(h.x, h.y);
+            if (lad && Math.abs(p.y - h.y) > 0.35) {
+              if (p.y < h.y && h.y > lad.y1 + 0.1 && Math.random() < 0.72) {
+                h.x = lad.x;
+                h.dirY = -1;
+              } else if (p.y > h.y && h.y < lad.y2 - 0.1 && Math.random() < 0.72) {
+                h.x = lad.x;
+                h.dirY = 1;
+              }
+            }
+
+            // Reverse at platform edges
+            if (h.dirY === 0) {
+              if (h.x <= plat.x1) {
+                h.x = plat.x1;
+                h.dirX = 1;
+              } else if (h.x >= plat.x2) {
+                h.x = plat.x2;
+                h.dirX = -1;
+              }
+            }
+          } else {
+            h.dirX = -h.dirX;
+          }
+        }
+
+        // Check Collision with Chef Akeyless K
+        if (game.state === 'PLAYING' && Math.hypot(h.x - p.x, h.y - p.y) < 0.46) {
+          sfx.stopBGM();
+          sfx.playerHit();
+          game.state = 'DYING';
+          game.deathTimer = 1.1;
+          spawnParticles(p.x, p.y - 0.35, '#04D8C1', 20);
+          return;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. RESPONSIVE CANVAS SIZING & RETRO ARCADE RENDERER
+    // =========================================================================
+    function resizeCanvas() {
+      const availW = Math.min(760, window.innerWidth - 16);
+      const headerH = gameHeader ? gameHeader.offsetHeight : 84;
+      const footerH = gameFooter ? gameFooter.offsetHeight : 36;
+      const availH = Math.max(220, window.innerHeight - headerH - footerH - 22);
+
+      // Classic 4:3 / 11:8 Arcade BurgerTime Aspect Ratio
+      const aspect = GRID_COLS / GRID_ROWS;
+      let w = availW;
+      let h = Math.floor(w / aspect);
+      if (h > availH) {
+        h = availH;
+        w = Math.floor(h * aspect);
+      }
+
+      if (canvasShell.style.width !== `${w}px`) {
+        canvasShell.style.width = `${w}px`;
+        canvasShell.style.height = `${h}px`;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.floor((w - 8) * dpr));
+      const targetH = Math.max(220, Math.floor((h - 8) * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+    }
+
+    function renderFrame() {
+      resizeCanvas();
+      const st = STAGES[game.stageIndex];
+      if (!st) return;
+
+      const unitX = canvas.width / GRID_COLS;
+      const unitY = canvas.height / GRID_ROWS;
+
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle server-rack grid backdrop
+      ctx.strokeStyle = 'rgba(4, 216, 193, 0.05)';
+      ctx.lineWidth = 1;
+      for (let c = 1; c < GRID_COLS; c++) {
+        ctx.beginPath();
+        ctx.moveTo(c * unitX, 0);
+        ctx.lineTo(c * unitX, canvas.height);
+        ctx.stroke();
+      }
+
+      // 1. Draw Security Ladders
+      for (const lad of st.ladders) {
+        const lx = lad.x * unitX;
+        const yTop = lad.y1 * unitY;
+        const yBot = lad.y2 * unitY;
+        const halfW = unitX * 0.24;
+
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = Math.max(2, unitX * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(lx - halfW, yTop);
+        ctx.lineTo(lx - halfW, yBot);
+        ctx.moveTo(lx + halfW, yTop);
+        ctx.lineTo(lx + halfW, yBot);
+        ctx.stroke();
+
+        // Ladder rungs
+        ctx.strokeStyle = '#0284C7';
+        ctx.lineWidth = Math.max(1.5, unitY * 0.04);
+        const rungStep = unitY * 0.28;
+        for (let ry = yTop + rungStep * 0.6; ry < yBot; ry += rungStep) {
+          ctx.beginPath();
+          ctx.moveTo(lx - halfW, ry);
+          ctx.lineTo(lx + halfW, ry);
+          ctx.stroke();
+        }
+      }
+
+      // 2. Draw Neon Server Catwalk Platforms
+      for (const plat of st.platforms) {
+        const x1 = (plat.x1 - 0.35) * unitX;
+        const x2 = (plat.x2 + 0.35) * unitX;
+        const py = plat.y * unitY;
+        const thick = Math.max(5, unitY * 0.13);
+
+        ctx.fillStyle = '#1E3A8A';
+        ctx.fillRect(x1, py, x2 - x1, thick);
+
+        ctx.fillStyle = '#04D8C1';
+        ctx.fillRect(x1, py, x2 - x1, Math.max(2, thick * 0.34));
+      }
+
+      // 3. Draw Bottom Vault Assembly Trays (4 Columns)
+      const trayPy = (st.trayY + 0.18) * unitY;
+      for (const colX of st.stackCols) {
+        const tx = colX * unitX;
+        const tw = LAYER_HALF_W * 2.25 * unitX;
+        ctx.strokeStyle = '#04D8C1';
+        ctx.lineWidth = Math.max(2.5, unitY * 0.06);
+        ctx.beginPath();
+        ctx.moveTo(tx - tw * 0.5, trayPy - unitY * 0.22);
+        ctx.lineTo(tx - tw * 0.42, trayPy);
+        ctx.lineTo(tx + tw * 0.42, trayPy);
+        ctx.lineTo(tx + tw * 0.5, trayPy - unitY * 0.22);
+        ctx.stroke();
+      }
+
+      // 4. Draw Bonus Dynamic Secret Item
+      if (game.bonusItem) {
+        const bx = game.bonusItem.x * unitX;
+        const by = (game.bonusItem.y - 0.32) * unitY + Math.sin(game.globalTime * 7) * 4;
+        const r = unitX * 0.34;
+        ctx.save();
+        ctx.translate(bx, by);
+        ctx.fillStyle = game.bonusItem.spec.color;
+        ctx.shadowColor = game.bonusItem.spec.color;
+        ctx.shadowBlur = 12;
+        ctx.beginPath();
+        ctx.arc(0, 0, r, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#041318';
+        ctx.font = `900 ${Math.max(8, unitX * 0.24)}px "Press Start 2P", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('DFC', 0, 1);
+        ctx.restore();
+      }
+
+      // 5. Draw Segmented DFC™ Key Pieces (Each Burger Stack is a 4-Piece DFC™ Key!)
+      const totalW = LAYER_HALF_W * 2 * unitX;
+      const segW = totalW / SEGMENTS;
+      const layerH = Math.max(10, unitY * 0.28);
+
+      for (const layer of game.layers) {
+        const leftX = (layer.x - LAYER_HALF_W) * unitX;
+        const baseY = layer.y * unitY - layerH;
+
+        ctx.save();
+        // Clip each ingredient into a distinct DFC™ Cryptographic Key Piece silhouette!
+        ctx.beginPath();
+        if (layer.orderIdx === 0) {
+          // PIECE 1 (TOP): Rounded DFC™ Key Bow Ring (Domed top bun equivalent with keyhole cutout)
+          ctx.moveTo(leftX + totalW * 0.14, baseY + layerH);
+          ctx.quadraticCurveTo(leftX + totalW * 0.14, baseY - layerH * 0.15, leftX + totalW * 0.5, baseY - layerH * 0.15);
+          ctx.quadraticCurveTo(leftX + totalW * 0.86, baseY - layerH * 0.15, leftX + totalW * 0.86, baseY + layerH);
+          ctx.closePath();
+        } else if (layer.orderIdx === 1) {
+          // PIECE 2: DFC™ Shredded Key Collar / Wavy Cipher Ring
+          ctx.moveTo(leftX + totalW * 0.05, baseY + layerH * 0.2);
+          ctx.lineTo(leftX + totalW * 0.95, baseY + layerH * 0.2);
+          ctx.lineTo(leftX + totalW * 0.88, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.12, baseY + layerH);
+          ctx.closePath();
+        } else if (layer.orderIdx === 2) {
+          // PIECE 3: Serrated Cryptographic Key Bit Teeth (Notched left & right key wards)
+          ctx.moveTo(leftX + totalW * 0.08, baseY);
+          ctx.lineTo(leftX + totalW * 0.92, baseY);
+          ctx.lineTo(leftX + totalW * 0.92, baseY + layerH * 0.45);
+          ctx.lineTo(leftX + totalW * 0.74, baseY + layerH * 0.45);
+          ctx.lineTo(leftX + totalW * 0.74, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.26, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.26, baseY + layerH * 0.45);
+          ctx.lineTo(leftX + totalW * 0.08, baseY + layerH * 0.45);
+          ctx.closePath();
+        } else {
+          // PIECE 4 (BOTTOM): Tapered DFC™ Key Blade Tip (Bottom bun equivalent)
+          ctx.moveTo(leftX + totalW * 0.24, baseY);
+          ctx.lineTo(leftX + totalW * 0.76, baseY);
+          ctx.lineTo(leftX + totalW * 0.64, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.36, baseY + layerH);
+          ctx.closePath();
+        }
+        ctx.clip();
+
+        // Render the 5 walkable segments inside the clipped DFC™ Key Piece silhouette
+        for (let s = 0; s < SEGMENTS; s++) {
+          const sx = leftX + s * segW;
+          const depress = layer.segments[s] ? layerH * 0.32 : 0;
+          const sy = baseY + depress;
+
+          ctx.fillStyle = layer.type.fill;
+          ctx.fillRect(sx, sy - layerH * 0.2, segW + 0.6, layerH * 1.2);
+
+          // Top bright metallic bevel
+          ctx.fillStyle = layer.type.trim;
+          ctx.fillRect(sx, sy, segW + 0.6, layerH * 0.32);
+
+          // Bottom shadow edge
+          ctx.fillStyle = layer.type.dark;
+          ctx.fillRect(sx, sy + layerH * 0.72, segW + 0.6, layerH * 0.28);
+        }
+        ctx.restore();
+
+        // Crisp dark outline & keyhole / tooth details for each DFC™ Key Piece
+        ctx.strokeStyle = '#041318';
+        ctx.lineWidth = 1.6;
+        if (layer.orderIdx === 0) {
+          // Outline Key Bow & draw dark Keyhole Center
+          ctx.beginPath();
+          ctx.moveTo(leftX + totalW * 0.14, baseY + layerH);
+          ctx.quadraticCurveTo(leftX + totalW * 0.14, baseY - layerH * 0.15, leftX + totalW * 0.5, baseY - layerH * 0.15);
+          ctx.quadraticCurveTo(leftX + totalW * 0.86, baseY - layerH * 0.15, leftX + totalW * 0.86, baseY + layerH);
+          ctx.closePath();
+          ctx.stroke();
+
+          ctx.fillStyle = '#050811';
+          ctx.beginPath();
+          ctx.arc(leftX + totalW * 0.5, baseY + layerH * 0.45, layerH * 0.26, 0, Math.PI * 2);
+          ctx.fill();
+        } else if (layer.orderIdx === 1) {
+          // Outline DFC™ Collar & draw shard notches
+          ctx.beginPath();
+          ctx.moveTo(leftX + totalW * 0.05, baseY + layerH * 0.2);
+          ctx.lineTo(leftX + totalW * 0.95, baseY + layerH * 0.2);
+          ctx.lineTo(leftX + totalW * 0.88, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.12, baseY + layerH);
+          ctx.closePath();
+          ctx.stroke();
+        } else if (layer.orderIdx === 2) {
+          // Outline Cryptographic Key Bit Teeth
+          ctx.beginPath();
+          ctx.moveTo(leftX + totalW * 0.08, baseY);
+          ctx.lineTo(leftX + totalW * 0.92, baseY);
+          ctx.lineTo(leftX + totalW * 0.92, baseY + layerH * 0.45);
+          ctx.lineTo(leftX + totalW * 0.74, baseY + layerH * 0.45);
+          ctx.lineTo(leftX + totalW * 0.74, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.26, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.26, baseY + layerH * 0.45);
+          ctx.lineTo(leftX + totalW * 0.08, baseY + layerH * 0.45);
+          ctx.closePath();
+          ctx.stroke();
+        } else {
+          // Outline Tapered Key Blade Tip
+          ctx.beginPath();
+          ctx.moveTo(leftX + totalW * 0.24, baseY);
+          ctx.lineTo(leftX + totalW * 0.76, baseY);
+          ctx.lineTo(leftX + totalW * 0.64, baseY + layerH);
+          ctx.lineTo(leftX + totalW * 0.36, baseY + layerH);
+          ctx.closePath();
+          ctx.stroke();
+        }
+      }
+
+      // 6. Draw Zero-Trust Entropy Spray Clouds
+      for (const sc of game.sprayClouds) {
+        const cx = sc.x * unitX;
+        const cy = sc.y * unitY;
+        const rad = unitX * (0.65 + (0.65 - sc.life) * 0.8);
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, sc.life / 0.65);
+        ctx.fillStyle = '#04D8C1';
+        ctx.shadowColor = '#04D8C1';
+        ctx.shadowBlur = 14;
+        ctx.beginPath();
+        ctx.arc(cx, cy, rad, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.restore();
+      }
+
+      // 7. Draw Pursuing Hackers
+      for (const h of game.hackers) {
+        if (h.respawnTimer > 0) continue;
+        const hx = h.x * unitX;
+        const hy = h.y * unitY;
+        const R = Math.min(unitX, unitY) * 0.42;
+
+        ctx.save();
+        ctx.translate(hx, hy - R);
+        if (h.stunTimer > 0) {
+          ctx.translate((Math.random() - 0.5) * 3, 0);
+        }
+
+        const bodyCol = h.stunTimer > 0 ? '#38BDF8' : h.cast.color;
+        ctx.fillStyle = bodyCol;
+        ctx.strokeStyle = '#040812';
+        ctx.lineWidth = 2;
+
+        // Hooded Hacker Silhouette
+        ctx.beginPath();
+        ctx.moveTo(0, -R);
+        ctx.quadraticCurveTo(R * 0.95, -R * 0.65, R * 0.9, R * 0.9);
+        ctx.lineTo(-R * 0.9, R * 0.9);
+        ctx.quadraticCurveTo(-R * 0.95, -R * 0.65, 0, -R);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Dark Visor
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(-R * 0.55, -R * 0.32, R * 1.1, R * 0.42);
+        ctx.fillStyle = h.stunTimer > 0 ? '#FFFFFF' : h.cast.accent;
+        ctx.fillRect(-R * 0.4, -R * 0.2, R * 0.28, R * 0.18);
+        ctx.fillRect(R * 0.12, -R * 0.2, R * 0.28, R * 0.18);
+
+        ctx.restore();
+      }
+
+      // 8. Draw Chef Akeyless 'K' Hero
+      if (game.player) {
+        const p = game.player;
+        const px = p.x * unitX;
+        const py = p.y * unitY;
+        const R = Math.min(unitX, unitY) * 0.45;
+
+        ctx.save();
+        ctx.translate(px, py - R);
+
+        if (game.state === 'DYING') {
+          const prog = Math.max(0, game.deathTimer / 1.1);
+          ctx.scale(prog, prog);
+          ctx.rotate((1 - prog) * Math.PI * 3);
+        } else {
+          const bob = Math.abs(Math.sin(p.walkPhase)) * -3;
+          ctx.translate(0, bob);
+          if (p.facing < 0) ctx.scale(-1, 1);
+        }
+
+        const s = (R * 1.9) / 100;
+        ctx.fillStyle = '#04D8C1';
+        ctx.strokeStyle = '#042F2E';
+        ctx.lineWidth = 2;
+
+        // Top-Left Wedge
+        ctx.beginPath();
+        ctx.moveTo(-44 * s, -44 * s);
+        ctx.lineTo(-4 * s, -44 * s);
+        ctx.lineTo(-44 * s, -4 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Bottom-Left Wedge
+        ctx.beginPath();
+        ctx.moveTo(-44 * s, 4 * s);
+        ctx.lineTo(-4 * s, 44 * s);
+        ctx.lineTo(-44 * s, 44 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // Right-Side Chevron Wedge
+        ctx.beginPath();
+        ctx.moveTo(44 * s, -44 * s);
+        ctx.lineTo(44 * s, 44 * s);
+        ctx.lineTo(10 * s, 44 * s);
+        ctx.lineTo(-27 * s, 0);
+        ctx.lineTo(10 * s, -44 * s);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        // White Chef Toque Hat atop the Akeyless K!
+        ctx.fillStyle = '#FFFFFF';
+        ctx.strokeStyle = '#0F172A';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(-24 * s, -66 * s, 52 * s, 22 * s, 8 * s);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.restore();
+      }
+
+      // 9. Draw Particles & Floating Score Popups
+      for (const pt of game.particles) {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life / 0.65);
+        ctx.fillRect(pt.x * unitX - 3, pt.y * unitY - 3, 6, 6);
+      }
+      ctx.globalAlpha = 1;
+
+      for (const pop of game.popups) {
+        const px = pop.x * unitX;
+        const py = pop.y * unitY;
+        ctx.font = `900 ${Math.max(10, unitY * 0.26)}px "Press Start 2P", monospace`;
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#020617';
+        ctx.fillText(pop.text, px + 2, py + 2);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, px, py);
+      }
+
+      // Ready Banner
+      if (game.state === 'READY') {
+        const cx = canvas.width * 0.5;
+        const cy = canvas.height * 0.5;
+        ctx.fillStyle = 'rgba(5, 8, 17, 0.88)';
+        ctx.strokeStyle = '#04D8C1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - unitX * 4.5, cy - unitY * 0.6, unitX * 9.0, unitY * 1.2, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#04D8C1';
+        ctx.font = `900 ${Math.max(11, unitY * 0.34)}px "Press Start 2P", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`STAGE ${st.id} • ORDER UP!`, cx, cy);
+      }
+    }
+
+    // =========================================================================
+    // 10. MAIN GAME LOOP
+    // =========================================================================
+    let lastTs = 0;
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      game.globalTime += dt;
+
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        const pop = game.popups[i];
+        pop.y -= 0.7 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) game.popups.splice(i, 1);
+      }
+
+      for (let i = game.sprayClouds.length - 1; i >= 0; i--) {
+        game.sprayClouds[i].life -= dt;
+        if (game.sprayClouds[i].life <= 0) game.sprayClouds.splice(i, 1);
+      }
+
+      if (game.state === 'READY') {
+        game.readyTimer -= dt;
+        if (game.readyTimer <= 0) {
+          game.state = 'PLAYING';
+        }
+      } else if (game.state === 'PLAYING') {
+        // Periodic Dynamic Secret Bonus Spawn on middle platform
+        if (!game.bonusItem) {
+          game.bonusSpawnTimer -= dt;
+          if (game.bonusSpawnTimer <= 0) {
+            const spec = BONUS_ITEMS[Math.floor(Math.random() * BONUS_ITEMS.length)];
+            game.bonusItem = { x: 8, y: 5, spec, timer: 9.0 };
+            game.bonusSpawnTimer = 16;
+          }
+        } else {
+          game.bonusItem.timer -= dt;
+          if (game.bonusItem.timer <= 0) game.bonusItem = null;
+        }
+
+        updatePlayer(dt);
+        if (game.state === 'PLAYING') {
+          updateLayers(dt);
+        }
+        if (game.state === 'PLAYING') {
+          updateHackers(dt);
+        }
+      } else if (game.state === 'DYING') {
+        game.deathTimer -= dt;
+        if (game.deathTimer <= 0) {
+          game.lives--;
+          updateHUD();
+          if (game.lives <= 0) {
+            game.state = 'GAME_OVER';
+            showModal('GAME_OVER');
+          } else {
+            resetActors();
+            sfx.startBGM();
+            game.state = 'READY';
+            game.readyTimer = 1.4;
+          }
+        }
+      }
+
+      renderFrame();
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // 11. INPUT HANDLERS (KEYBOARD + TOUCH GAMEPAD)
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+
+      const k = e.key;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) {
+        e.preventDefault();
+      }
+
+      if (k === 'ArrowUp' || k === 'w' || k === 'W') input.up = true;
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') input.down = true;
+      else if (k === 'ArrowLeft' || k === 'a' || k === 'A') input.left = true;
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') input.right = true;
+      else if (k === ' ' || k === 'z' || k === 'Z' || k === 'Shift') {
+        if (!e.repeat) fireEntropySpray();
+      } else if (k === 'p' || k === 'P') {
+        if (game.state === 'PLAYING' || game.state === 'PAUSED') togglePause();
+      } else if (k === 'l' || k === 'L') {
+        openLeaderboard();
+      } else if (k === 'r' || k === 'R') {
+        startFreshRun();
+      } else if (k === 'm' || k === 'M') {
+        const muted = sfx.toggleMute();
+        muteLabel.textContent = muted ? 'SFX:OFF' : 'SFX:ON';
+      } else if (k === 'Enter' && !overlayModal.classList.contains('hidden')) {
+        const btn = document.getElementById('modalPrimaryBtn');
+        if (btn) btn.click();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key;
+      if (k === 'ArrowUp' || k === 'w' || k === 'W') input.up = false;
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') input.down = false;
+      else if (k === 'ArrowLeft' || k === 'a' || k === 'A') input.left = false;
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') input.right = false;
+    });
+
+    function bindHold(el, onDown, onUp) {
+      if (!el) return;
+      const start = (ev) => {
+        ev.preventDefault();
+        el.classList.add('active');
+        onDown();
+      };
+      const end = (ev) => {
+        if (ev) ev.preventDefault();
+        el.classList.remove('active');
+        onUp();
+      };
+      el.addEventListener('touchstart', start, { passive: false });
+      el.addEventListener('touchend', end, { passive: false });
+      el.addEventListener('touchcancel', end, { passive: false });
+      el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', end);
+      el.addEventListener('mouseleave', end);
+    }
+
+    bindHold(document.getElementById('btnUp'), () => { input.up = true; }, () => { input.up = false; });
+    bindHold(document.getElementById('btnDown'), () => { input.down = true; }, () => { input.down = false; });
+    bindHold(document.getElementById('btnLeft'), () => { input.left = true; }, () => { input.left = false; });
+    bindHold(document.getElementById('btnRight'), () => { input.right = true; }, () => { input.right = false; });
+    bindHold(document.getElementById('btnSpray'), () => { fireEntropySpray(); }, () => {});
+
+    leaderboardBtn.addEventListener('click', () => openLeaderboard());
+    pauseBtn.addEventListener('click', () => {
+      if (game.state === 'PLAYING' || game.state === 'PAUSED') togglePause();
+    });
+    restartBtn.addEventListener('click', () => startFreshRun());
+    muteBtn.addEventListener('click', () => {
+      const muted = sfx.toggleMute();
+      muteLabel.textContent = muted ? 'SFX:OFF' : 'SFX:ON';
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      renderFrame();
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const obs = new ResizeObserver(() => {
+        resizeCanvas();
+        renderFrame();
+      });
+      obs.observe(gameHeader);
+      obs.observe(gameFooter);
+    }
+
+    // =========================================================================
+    // 12. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resizeCanvas();
+      buildStage(0);
+      showModal('START');
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>

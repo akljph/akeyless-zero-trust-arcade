@@ -1,0 +1,2229 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Akeyless Vault Chomper — Secrets Security Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --bg-deep: #080D1A;
+      --bg-panel: #0D162B;
+      --akey-blue: #0066FF;
+      --akey-cyan: #00E5FF;
+      --akey-gold: #FFD166;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: var(--bg-deep);
+      background-image:
+        radial-gradient(circle at 50% 0%, rgba(0, 102, 255, 0.18) 0%, transparent 55%),
+        radial-gradient(circle at 85% 90%, rgba(0, 229, 255, 0.1) 0%, transparent 45%),
+        linear-gradient(rgba(0, 102, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(0, 102, 255, 0.04) 1px, transparent 1px);
+      background-size: 100% 100%, 100% 100%, 28px 28px, 28px 28px;
+      color: #F8FAFC;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-mono-arcade {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    /* Neon Borders and Glows */
+    .vault-card {
+      background: linear-gradient(180deg, rgba(15, 25, 50, 0.92) 0%, rgba(8, 13, 26, 0.96) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.24);
+      box-shadow:
+        0 0 28px rgba(0, 102, 255, 0.2),
+        inset 0 1px 0 rgba(255, 255, 255, 0.08);
+    }
+
+    .canvas-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      border-radius: 0.9rem;
+      padding: 3px;
+      background: linear-gradient(135deg, rgba(0, 229, 255, 0.55), rgba(0, 102, 255, 0.4), rgba(0, 229, 255, 0.55));
+      box-shadow:
+        0 0 28px rgba(0, 102, 255, 0.35),
+        0 0 10px rgba(0, 229, 255, 0.25);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #060A15;
+      border-radius: 0.75rem;
+      touch-action: none;
+    }
+
+    /* Show D-pad strictly on coarse-pointer (touch) devices */
+    .touch-dpad {
+      display: none;
+    }
+    @media (pointer: coarse) {
+      .touch-dpad {
+        display: grid;
+      }
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #060A15;
+      border-radius: 0.8rem;
+      touch-action: none;
+    }
+
+    /* Arcade Styled Buttons */
+    .arcade-btn {
+      background: linear-gradient(180deg, #162447 0%, #0D1730 100%);
+      border: 1px solid rgba(0, 229, 255, 0.35);
+      box-shadow: 0 4px 0 #060B19, 0 0 14px rgba(0, 102, 255, 0.25);
+      transition: all 0.12s ease;
+    }
+
+    .arcade-btn:hover {
+      border-color: #00E5FF;
+      box-shadow: 0 4px 0 #060B19, 0 0 20px rgba(0, 229, 255, 0.45);
+      transform: translateY(-1px);
+    }
+
+    .arcade-btn:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #060B19, 0 0 10px rgba(0, 229, 255, 0.3);
+    }
+
+    .arcade-btn-primary {
+      background: linear-gradient(135deg, #0066FF 0%, #00B8FF 100%);
+      border: 1px solid #7CEEFF;
+      box-shadow: 0 4px 0 #00358A, 0 0 24px rgba(0, 229, 255, 0.5);
+      color: #FFFFFF;
+    }
+
+    .arcade-btn-primary:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 4px 0 #00358A, 0 0 32px rgba(0, 229, 255, 0.75);
+    }
+
+    .arcade-btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #00358A, 0 0 16px rgba(0, 229, 255, 0.5);
+    }
+
+    /* D-Pad Buttons */
+    .dpad-btn {
+      background: linear-gradient(180deg, rgba(20, 36, 72, 0.95) 0%, rgba(10, 18, 38, 0.98) 100%);
+      border: 1px solid rgba(0, 229, 255, 0.38);
+      box-shadow: 0 3px 0 #050914, 0 0 12px rgba(0, 102, 255, 0.25);
+      touch-action: manipulation;
+      transition: transform 0.08s ease, background 0.08s ease;
+    }
+
+    .dpad-btn:active, .dpad-btn.pressed {
+      transform: translateY(2px) scale(0.96);
+      background: linear-gradient(180deg, #0066FF 0%, #0044AA 100%);
+      border-color: #00E5FF;
+      box-shadow: 0 1px 0 #050914, 0 0 18px rgba(0, 229, 255, 0.65);
+    }
+
+    @keyframes pulseGlow {
+      0%, 100% { opacity: 1; transform: scale(1); }
+      50% { opacity: 0.82; transform: scale(1.03); }
+    }
+
+    .animate-pulse-glow {
+      animation: pulseGlow 2.2s infinite ease-in-out;
+    }
+
+    /* Continuous Real-Time Chomping Animation for the 3-Piece Akeyless Logo 'K' */
+    @keyframes akeyKTopWedge {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(17deg); }
+    }
+    @keyframes akeyKBottomWedge {
+      0%, 100% { transform: rotate(0deg); }
+      50% { transform: rotate(-17deg); }
+    }
+    @keyframes akeyKChevron {
+      0%, 100% { transform: translateX(0px) scaleY(1); }
+      50% { transform: translateX(-11px) scaleY(0.76); }
+    }
+
+    .akey-k-top {
+      transform-box: view-box;
+      transform-origin: 6px 6px;
+      animation: akeyKTopWedge 0.48s infinite ease-in-out;
+    }
+    .akey-k-bottom {
+      transform-box: view-box;
+      transform-origin: 6px 94px;
+      animation: akeyKBottomWedge 0.48s infinite ease-in-out;
+    }
+    .akey-k-chevron {
+      transform-box: view-box;
+      transform-origin: 58px 50px;
+      animation: akeyKChevron 0.48s infinite ease-in-out;
+    }
+  </style>
+</head>
+<body class="py-1.5 px-2 sm:py-2 sm:px-3">
+
+  <!-- Top Arcade Header & Compact HUD -->
+  <header id="gameHeader" class="w-full max-w-[560px] shrink-0 flex flex-col gap-1">
+    <!-- Brand & Control Strip -->
+    <div class="flex items-center justify-between px-0.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Mini Akeyless K Emblem (Continuously Chomping 3-Piece #04D8C1 Geometric Mark) -->
+        <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-lg bg-[#04D8C1]/20 border border-[#04D8C1]/50 p-1 shadow-md shadow-[#04D8C1]/20 flex items-center justify-center">
+          <svg width="20" height="20" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible">
+            <!-- Top-Left Corner Wedge -->
+            <path class="akey-k-top" d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+            <!-- Bottom-Left Corner Wedge -->
+            <path class="akey-k-bottom" d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+            <!-- Right-Side Pointed Chevron Wedge -->
+            <path class="akey-k-chevron" d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="flex items-center gap-1.5">
+            <span class="font-bold tracking-[0.16em] text-xs sm:text-sm text-white">AKEYLESS</span>
+            <span class="text-[9px] sm:text-[10px] font-mono-arcade uppercase px-1.5 py-0.2 rounded bg-[#04D8C1]/15 text-[#38F6E0] border border-[#04D8C1]/35 truncate">Vault Chomper</span>
+          </div>
+          <p id="levelSubtitle" class="text-[10px] text-slate-400 font-medium leading-none truncate">LVL 1 • Dev Environment (Sprawl Cleanup)</p>
+        </div>
+      </div>
+
+      <!-- Top Action Buttons (Outside Canvas) -->
+      <div class="flex items-center gap-1 sm:gap-1.5 shrink-0">
+        <button id="leaderboardBtn" title="Top 10 Leaderboard (L)" class="arcade-btn rounded-lg px-2 py-1 text-[11px] font-bold text-amber-300 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M6 9H4.5a2.5 2.5 0 0 1 0-5H6"/>
+            <path d="M18 9h1.5a2.5 2.5 0 0 0 0-5H18"/>
+            <path d="M4 22h16"/>
+            <path d="M10 14.66V17c0 .55-.47.98-.97 1.21C7.85 18.75 7 20.24 7 22"/>
+            <path d="M14 14.66V17c0 .55.47.98.97 1.21C16.15 18.75 17 20.24 17 22"/>
+            <path d="M18 2H6v7a6 6 0 0 0 12 0V2Z"/>
+          </svg>
+          <span class="hidden sm:inline">TOP 10</span>
+        </button>
+        <button id="pauseBtn" title="Pause / Resume (P)" class="arcade-btn rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-200 flex items-center gap-1">
+          <svg id="pauseIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="currentColor">
+            <rect x="6" y="4" width="4" height="16" rx="1"/>
+            <rect x="14" y="4" width="4" height="16" rx="1"/>
+          </svg>
+          <span id="pauseText" class="hidden sm:inline">PAUSE</span>
+        </button>
+        <button id="restartBtn" title="Restart Game (R)" class="arcade-btn rounded-lg px-2 py-1 text-[11px] font-bold text-slate-200 flex items-center gap-1">
+          <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 12a9 9 0 1 0 3-6.7L3 8"/>
+            <path d="M3 3v5h5"/>
+          </svg>
+          <span class="hidden sm:inline">RESET</span>
+        </button>
+        <button id="muteBtn" title="Toggle Sound (M)" class="arcade-btn rounded-lg px-2 py-1 text-[11px] font-bold text-cyan-300 flex items-center justify-center">
+          <svg id="soundOnIcon" class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <path d="M15.54 8.46a5 5 0 0 1 0 7.07"/>
+            <path d="M19.07 4.93a10 10 0 0 1 0 14.14"/>
+          </svg>
+          <svg id="soundOffIcon" class="w-3.5 h-3.5 hidden text-rose-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round">
+            <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"/>
+            <line x1="23" y1="9" x2="17" y2="15"/>
+            <line x1="17" y1="9" x2="23" y2="15"/>
+          </svg>
+        </button>
+      </div>
+    </div>
+
+    <!-- Compact Score / Level / Lives HUD Bar -->
+    <div class="vault-card rounded-xl px-2.5 py-1 grid grid-cols-4 gap-1.5 items-center">
+      <div>
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Score</div>
+        <div id="scoreDisplay" class="font-mono-arcade text-xs sm:text-sm font-extrabold text-cyan-300 leading-tight">00000</div>
+      </div>
+      <div>
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">High Score</div>
+        <div id="highScoreDisplay" class="font-mono-arcade text-xs sm:text-sm font-extrabold text-amber-300 leading-tight">00000</div>
+      </div>
+      <div class="text-center">
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">Stage</div>
+        <div id="levelBadge" class="font-mono-arcade text-[11px] font-bold text-white bg-blue-600/30 border border-blue-400/40 rounded px-1.5 py-0.2 inline-block leading-tight">1 / 3</div>
+      </div>
+      <div class="flex flex-col items-end">
+        <div class="text-[9px] uppercase tracking-wider text-slate-400 font-semibold leading-none">K-Nodes</div>
+        <div id="livesContainer" class="flex items-center gap-1 mt-0.5"></div>
+      </div>
+    </div>
+
+    <!-- DFC Zero-Trust Active Power Bar -->
+    <div id="dfcBarWrapper" class="hidden vault-card rounded-lg px-2.5 py-1 border-cyan-400/50 bg-cyan-950/40">
+      <div class="flex items-center justify-between text-[10px] font-mono-arcade font-bold text-cyan-300 mb-0.5">
+        <span class="flex items-center gap-1">
+          <span class="inline-block w-1.5 h-1.5 rounded-full bg-cyan-400 animate-ping"></span>
+          DFC™ ZERO-TRUST ACTIVE
+        </span>
+        <span id="dfcMultiplierText">NEUTRALIZE HACKERS!</span>
+      </div>
+      <div class="w-full h-1 bg-slate-900 rounded-full overflow-hidden">
+        <div id="dfcProgressBar" class="h-full bg-gradient-to-r from-[#0066FF] via-[#00E5FF] to-white transition-all duration-75" style="width: 100%"></div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Game Canvas Container -->
+  <main id="gameMain" class="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden my-1">
+    <div id="canvasShell" class="canvas-shell">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Interactive Overlay Modal (Start / Level Transition / Game Over / Victory) -->
+      <div id="overlayModal" class="absolute inset-[3px] rounded-[0.75rem] bg-[#060A15]/92 backdrop-blur-md flex flex-col items-center justify-center p-3 sm:p-5 text-center z-20 overflow-y-auto transition-opacity duration-200">
+        <!-- Dynamic Content Injected by JS -->
+        <div id="modalContent" class="w-full max-w-sm flex flex-col items-center my-auto"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Bottom Controls: Compact Legend & Touch-Only D-Pad -->
+  <footer id="gameFooter" class="w-full max-w-[560px] shrink-0 flex flex-col items-center gap-1">
+    <!-- Touch-Device D-Pad -->
+    <div class="touch-dpad grid-cols-3 gap-1 w-36" aria-label="Directional Controls">
+      <div></div>
+      <button data-dir="UP" class="dpad-btn rounded-lg h-9 flex items-center justify-center text-cyan-300" aria-label="Move Up">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m18 15-6-6-6 6"/></svg>
+      </button>
+      <div></div>
+      <button data-dir="LEFT" class="dpad-btn rounded-lg h-9 flex items-center justify-center text-cyan-300" aria-label="Move Left">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg>
+      </button>
+      <button data-dir="DOWN" class="dpad-btn rounded-lg h-9 flex items-center justify-center text-cyan-300" aria-label="Move Down">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m6 9 6 6 6-6"/></svg>
+      </button>
+      <button data-dir="RIGHT" class="dpad-btn rounded-lg h-9 flex items-center justify-center text-cyan-300" aria-label="Move Right">
+        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="m9 18 6-6-6-6"/></svg>
+      </button>
+    </div>
+
+    <!-- Compact Legend Bar -->
+    <div class="vault-card rounded-lg px-2.5 py-1 w-full flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-300">
+      <div class="flex items-center gap-2.5 flex-wrap">
+        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-full bg-amber-300 shadow shadow-amber-400/60"></span>Keys <b class="text-slate-400">+10</b></span>
+        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rotate-45 bg-cyan-400 shadow shadow-cyan-400/80"></span>DFC™ <b class="text-slate-400">Zero-Trust</b></span>
+        <span class="flex items-center gap-1"><span class="inline-block w-2 h-2 rounded-sm bg-emerald-400"></span>Secrets <b class="text-slate-400">+300–1k</b></span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1 text-slate-400 font-mono-arcade text-[10px] shrink-0">
+        <span class="px-1.5 py-0.2 rounded bg-slate-800 border border-slate-700 text-cyan-200">WASD / ARROWS</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * AKEYLESS VAULT CHOMPER
+     * Complete 3-Level HTML5 Canvas Arcade Game
+     * - Player: Animated Akeyless 'K' with chomping angled arms
+     * - Collectibles: Mini Keys, DFC™ Shards (Power Pellets), Bonus Secrets (SSH, TLS, API, Dynamic)
+     * - Enemies: 4 Distinct Hooded Hacker Archetypes (Phisher, MITM, Brute-Force, Shadow-IT)
+     */
+
+    // =========================================================================
+    // 1. WEB AUDIO SYNTHESIZER (No external audio files required)
+    // =========================================================================
+    class SoundFX {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.chompToggle = false;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {
+          // Audio context blocked or unsupported; fail gracefully
+        }
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        return this.muted;
+      }
+
+      playTone(freq, endFreq, duration, type = 'sine', gainVal = 0.12, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, now);
+          if (endFreq !== freq) {
+            osc.frequency.exponentialRampToValueAtTime(Math.max(20, endFreq), now + duration);
+          }
+          gain.gain.setValueAtTime(gainVal, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + duration + 0.01);
+        } catch (e) {}
+      }
+
+      chompKey() {
+        this.chompToggle = !this.chompToggle;
+        if (this.chompToggle) {
+          this.playTone(520, 780, 0.065, 'triangle', 0.09);
+        } else {
+          this.playTone(640, 440, 0.065, 'triangle', 0.09);
+        }
+      }
+
+      powerShard() {
+        const notes = [330, 440, 660, 880, 1175];
+        notes.forEach((n, idx) => {
+          this.playTone(n, n * 1.12, 0.11, 'sine', 0.13, idx * 0.045);
+        });
+      }
+
+      bonusSecret() {
+        this.playTone(587.33, 587.33, 0.09, 'sine', 0.14, 0);
+        this.playTone(880, 880, 0.1, 'sine', 0.14, 0.08);
+        this.playTone(1174.66, 1318.5, 0.22, 'triangle', 0.15, 0.16);
+      }
+
+      eatHacker() {
+        this.playTone(280, 960, 0.18, 'sawtooth', 0.13, 0);
+        this.playTone(720, 1480, 0.2, 'square', 0.1, 0.1);
+      }
+
+      playerHit() {
+        const freqs = [480, 400, 320, 240, 160, 100];
+        freqs.forEach((f, i) => {
+          this.playTone(f, f * 0.72, 0.11, 'sawtooth', 0.13, i * 0.075);
+        });
+      }
+
+      levelClear() {
+        const melody = [523.25, 659.25, 783.99, 1046.5, 783.99, 1046.5];
+        const times = [0, 0.1, 0.2, 0.32, 0.46, 0.58];
+        melody.forEach((f, idx) => {
+          this.playTone(f, f, idx === 5 ? 0.35 : 0.12, 'triangle', 0.15, times[idx]);
+        });
+      }
+    }
+
+    const sfx = new SoundFX();
+
+    // =========================================================================
+    // 2. THREE DISTINCT CYBERSECURITY MAZE LEVELS (21x21 Symmetric Grids)
+    // Legend:
+    // '#' = Neon Firewall   '.' = Hardcoded Key   'o' = DFC™ Shard
+    // '-' = Dark Web Gate   'H' = Hacker Spawn    'P' = Akeyless K Spawn
+    // 'T' = Cloud Warp      ' ' = Secured Corridor
+    // =========================================================================
+    const LEVELS = [
+      {
+        id: 1,
+        name: "Dev Environment",
+        subtitle: "Sprawl Cleanup",
+        clearanceNote: "Hardcoded keys & orphaned dev tokens swept from repositories!",
+        playerSpeed: 6.3,
+        hackerSpeed: 4.7,
+        frightenedSpeed: 2.8,
+        dfcDuration: 8.5,
+        scoreMultiplier: 1,
+        wallPrimary: "#0066FF",
+        wallGlow: "#00E5FF",
+        map: [
+          "#####################",
+          "#o........#........o#",
+          "#.###.###.#.###.###.#",
+          "#.###.###.#.###.###.#",
+          "#...................#",
+          "#.###.#.#####.#.###.#",
+          "#.....#...#...#.....#",
+          "#####.#.......#.#####",
+          "#####.# ##-## #.#####",
+          "T....   #HHH#   ....T",
+          "#####.# ##### #.#####",
+          "#####.#       #.#####",
+          "#####.#.#####.#.#####",
+          "#.........#.........#",
+          "#.###.###.#.###.###.#",
+          "#o..#.....P.....#..o#",
+          "###.#.#.#####.#.#.###",
+          "#.....#...#...#.....#",
+          "#.#######.#.#######.#",
+          "#...................#",
+          "#####################"
+        ]
+      },
+      {
+        id: 2,
+        name: "Multi-Cloud Cluster",
+        subtitle: "Cross-Region Mesh",
+        clearanceNote: "Multi-cloud SSH keys, API tokens & TLS certs unified under Zero-Knowledge!",
+        playerSpeed: 6.6,
+        hackerSpeed: 5.4,
+        frightenedSpeed: 3.1,
+        dfcDuration: 6.8,
+        scoreMultiplier: 1.5,
+        wallPrimary: "#0077FF",
+        wallGlow: "#38BDF8",
+        map: [
+          "#####################",
+          "#o....#.......#....o#",
+          "#.###.#.#####.#.###.#",
+          "#.#...#...#...#...#.#",
+          "#.#.#####.#.#####.#.#",
+          "T...................T",
+          "###.#.###.#.###.#.###",
+          "#...#...........#...#",
+          "#.###.# ##-## #.###.#",
+          "#.....  #HHH#  .....#",
+          "#.###.# ##### #.###.#",
+          "#...#.#       #.#...#",
+          "###.#.#.#####.#.#.###",
+          "T.....#...#...#.....T",
+          "#.###.###.#.###.###.#",
+          "#...#.....P.....#...#",
+          "#.#.#.#########.#.#.#",
+          "#o#.......#.......#o#",
+          "#.###.###.#.###.###.#",
+          "#.........#.........#",
+          "#####################"
+        ]
+      },
+      {
+        id: 3,
+        name: "Zero-Trust Vault Core",
+        subtitle: "DFC™ Fortress Core",
+        clearanceNote: "All static credentials eliminated. Continuous DFC™ Zero-Trust achieved!",
+        playerSpeed: 6.9,
+        hackerSpeed: 6.05,
+        frightenedSpeed: 3.4,
+        dfcDuration: 5.2,
+        scoreMultiplier: 2,
+        wallPrimary: "#2563EB",
+        wallGlow: "#00F0FF",
+        map: [
+          "#####################",
+          "#o..#.....#.....#..o#",
+          "#.#.#.###.#.###.#.#.#",
+          "#.#...............#.#",
+          "#.###.###.#.###.###.#",
+          "T.....#...#...#.....T",
+          "#####.#.#####.#.#####",
+          "#...................#",
+          "#.###.# ##-## #.###.#",
+          "T.....  #HHH#  .....T",
+          "#.###.# ##### #.###.#",
+          "#.....#       #.....#",
+          "#.###.#.#####.#.###.#",
+          "#...#.....#.....#...#",
+          "###.###.#.#.#.###.###",
+          "#.....#...P...#.....#",
+          "#.###.###.#.###.###.#",
+          "#o..#...........#..o#",
+          "###.#.#########.#.###",
+          "#.........#.........#",
+          "#####################"
+        ]
+      }
+    ];
+
+    // High-value Secrets Management Bonus Collectibles
+    const BONUS_SECRET_TYPES = [
+      { id: 'ssh', label: 'SSH KEY', points: 300, color: '#10B981', glow: '#34D399' },
+      { id: 'tls', label: 'TLS CERT', points: 500, color: '#00E5FF', glow: '#67E8F9' },
+      { id: 'api', label: 'API TOKEN', points: 750, color: '#A855F7', glow: '#C084FC' },
+      { id: 'dyn', label: 'DYNAMIC SECRET', points: 1000, color: '#FFD166', glow: '#FDE047' }
+    ];
+
+    // 4 Hacker Archetypes
+    const HACKER_SPECS = [
+      {
+        name: "Phisher",
+        role: "Credential Harvester",
+        hoodColor: "#EF233C",
+        visorColor: "#FFCCD5",
+        glowColor: "#FF2A55",
+        scatterTarget: { x: 19, y: 1 },
+        releaseDelay: 0.0
+      },
+      {
+        name: "MITM",
+        role: "Packet Sniffer",
+        hoodColor: "#EC4899",
+        visorColor: "#FBCFE8",
+        glowColor: "#F472B6",
+        scatterTarget: { x: 1, y: 1 },
+        releaseDelay: 1.8
+      },
+      {
+        name: "Brute-Force",
+        role: "Key Cracker",
+        hoodColor: "#F97316",
+        visorColor: "#FED7AA",
+        glowColor: "#FB923C",
+        scatterTarget: { x: 19, y: 19 },
+        releaseDelay: 3.8
+      },
+      {
+        name: "Shadow-IT",
+        role: "Rogue Script",
+        hoodColor: "#8B5CF6",
+        visorColor: "#34D399",
+        glowColor: "#A78BFA",
+        scatterTarget: { x: 1, y: 19 },
+        releaseDelay: 5.8
+      }
+    ];
+
+    const DIRS = {
+      NONE:  { x: 0,  y: 0,  name: 'NONE' },
+      RIGHT: { x: 1,  y: 0,  name: 'RIGHT' },
+      LEFT:  { x: -1, y: 0,  name: 'LEFT' },
+      UP:    { x: 0,  y: -1, name: 'UP' },
+      DOWN:  { x: 0,  y: 1,  name: 'DOWN' }
+    };
+
+    const COLS = 21;
+    const ROWS = 21;
+
+    // =========================================================================
+    // 3. GAME STATE & DOM REFERENCES
+    // =========================================================================
+    const gameHeader = document.getElementById('gameHeader');
+    const gameMain = document.getElementById('gameMain');
+    const gameFooter = document.getElementById('gameFooter');
+    const canvasShell = document.getElementById('canvasShell');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const scoreDisplay = document.getElementById('scoreDisplay');
+    const highScoreDisplay = document.getElementById('highScoreDisplay');
+    const levelBadge = document.getElementById('levelBadge');
+    const levelSubtitle = document.getElementById('levelSubtitle');
+    const livesContainer = document.getElementById('livesContainer');
+    const dfcBarWrapper = document.getElementById('dfcBarWrapper');
+    const dfcProgressBar = document.getElementById('dfcProgressBar');
+    const dfcMultiplierText = document.getElementById('dfcMultiplierText');
+    const overlayModal = document.getElementById('overlayModal');
+    const modalContent = document.getElementById('modalContent');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseText = document.getElementById('pauseText');
+    const leaderboardBtn = document.getElementById('leaderboardBtn');
+    const restartBtn = document.getElementById('restartBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const soundOnIcon = document.getElementById('soundOnIcon');
+    const soundOffIcon = document.getElementById('soundOffIcon');
+
+    // In-memory Top 10 Leaderboard (sorted descending by score)
+    const DEFAULT_LEADERBOARD = [
+      { id: 'seed-1', name: 'Shai Konforti', score: 9450, stage: 3 },
+      { id: 'seed-2', name: 'Oded Hareven', score: 8200, stage: 3 },
+      { id: 'seed-3', name: 'Refael Angel', score: 7150, stage: 3 },
+      { id: 'seed-4', name: 'Zero-Trust Architect', score: 6300, stage: 3 },
+      { id: 'seed-5', name: 'DFC Crypto Engine', score: 5400, stage: 2 },
+      { id: 'seed-6', name: 'KubeSec Guardian', score: 4550, stage: 2 },
+      { id: 'seed-7', name: 'Vault Sentinel', score: 3700, stage: 2 },
+      { id: 'seed-8', name: 'Dynamic Token Bot', score: 2850, stage: 1 },
+      { id: 'seed-9', name: 'Cloud IAM Engineer', score: 1950, stage: 1 },
+      { id: 'seed-10', name: 'DevSecOps Rookie', score: 1100, stage: 1 }
+    ];
+
+    let leaderboard = DEFAULT_LEADERBOARD.map(entry => ({ ...entry }));
+    let highScore = leaderboard[0].score;
+    let lastSubmittedEntryId = null;
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;',
+        '<': '&lt;',
+        '>': '&gt;',
+        '"': '&quot;',
+        "'": '&#39;'
+      }[ch]));
+    }
+
+    function qualifiesForTop10(score) {
+      if (score <= 0) return false;
+      if (leaderboard.length < 10) return true;
+      return score > leaderboard[leaderboard.length - 1].score;
+    }
+
+    function addScoreToLeaderboard(fullName, score, stageReached) {
+      const cleanName = (fullName || '').trim().slice(0, 28) || 'Anonymous Agent';
+      const entryId = `player-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      leaderboard.push({
+        id: entryId,
+        name: cleanName,
+        score: Math.max(0, Math.floor(score)),
+        stage: stageReached
+      });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 10);
+      lastSubmittedEntryId = entryId;
+      if (leaderboard.length > 0 && leaderboard[0].score > highScore) {
+        highScore = leaderboard[0].score;
+      }
+      updateHUD();
+      return leaderboard.findIndex(item => item.id === entryId) + 1;
+    }
+
+    function renderLeaderboardTableHTML(highlightId = null, maxHeightClass = 'max-h-44') {
+      const rows = leaderboard.map((entry, idx) => {
+        const rank = idx + 1;
+        const isCurrent = highlightId && entry.id === highlightId;
+        const rankBadge = rank === 1
+          ? '<span class="text-amber-300 font-black">#1</span>'
+          : rank === 2
+          ? '<span class="text-slate-200 font-extrabold">#2</span>'
+          : rank === 3
+          ? '<span class="text-amber-600 font-extrabold">#3</span>'
+          : `<span class="text-slate-400 font-bold">#${rank}</span>`;
+
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1 rounded-lg text-[11px] ${
+            isCurrent
+              ? 'bg-[#04D8C1]/20 border border-[#04D8C1]/60 text-white'
+              : 'bg-slate-900/70 border border-slate-800/80 text-slate-200'
+          }">
+            <div class="flex items-center gap-2 min-w-0 pr-2">
+              <span class="font-mono-arcade w-6 text-left shrink-0">${rankBadge}</span>
+              <span class="font-semibold truncate ${isCurrent ? 'text-[#38F6E0]' : 'text-slate-100'}">${escapeHTML(entry.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 font-mono-arcade">
+              <span class="text-[9px] px-1.5 py-0.2 rounded bg-slate-800 text-slate-400">LVL ${entry.stage}</span>
+              <span class="font-extrabold text-cyan-300">${String(entry.score).padStart(5, '0')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full text-left mb-3">
+          <div class="flex items-center justify-between text-[10px] font-mono-arcade uppercase tracking-wider text-slate-400 px-1 mb-1">
+            <span>Top 10 Vault Champions</span>
+            <span>Score</span>
+          </div>
+          <div class="flex flex-col gap-1 ${maxHeightClass} overflow-y-auto pr-0.5">
+            ${rows}
+          </div>
+        </div>
+      `;
+    }
+
+    const game = {
+      state: 'START', // START, READY, PLAYING, PAUSED, DYING, LEVEL_CLEAR, GAME_OVER, VICTORY
+      previousStateBeforeBoard: null,
+      levelIndex: 0,
+      score: 0,
+      lives: 3,
+      grid: [],
+      totalDots: 0,
+      dotsRemaining: 0,
+      dfcTimer: 0,
+      dfcMaxTime: 8,
+      hackerCombo: 0,
+      readyTimer: 0,
+      deathTimer: 0,
+      globalTime: 0,
+      modeTimer: 0,
+      isScatterMode: false,
+      bonusItem: null,
+      bonusSpawnedCount: 0,
+      floatingTexts: [],
+      particles: [],
+      playerSpawn: { x: 10.5, y: 15.5 },
+      doorTile: { c: 10, r: 8 },
+      homeCenter: { x: 10.5, y: 9.5 },
+      player: null,
+      hackers: []
+    };
+
+    // =========================================================================
+    // 4. LEVEL INITIALIZATION & ENTITY RESET
+    // =========================================================================
+    function loadLevel(idx) {
+      game.levelIndex = idx;
+      const lvl = LEVELS[idx];
+      game.grid = [];
+      game.totalDots = 0;
+      game.dotsRemaining = 0;
+      game.bonusItem = null;
+      game.bonusSpawnedCount = 0;
+      game.floatingTexts = [];
+      game.particles = [];
+      game.dfcTimer = 0;
+      game.dfcMaxTime = lvl.dfcDuration;
+
+      for (let r = 0; r < ROWS; r++) {
+        const rowArr = [];
+        const rowStr = lvl.map[r];
+        for (let c = 0; c < COLS; c++) {
+          const ch = rowStr[c];
+          if (ch === '.' || ch === 'o') {
+            game.totalDots++;
+            game.dotsRemaining++;
+            rowArr.push(ch);
+          } else if (ch === 'P') {
+            game.playerSpawn = { x: c + 0.5, y: r + 0.5 };
+            rowArr.push(' ');
+          } else if (ch === '-') {
+            game.doorTile = { c, r };
+            rowArr.push('-');
+          } else if (ch === 'H') {
+            rowArr.push('H');
+          } else {
+            rowArr.push(ch);
+          }
+        }
+        game.grid.push(rowArr);
+      }
+
+      resetPositions();
+      updateHUD();
+    }
+
+    function resetPositions() {
+      game.dfcTimer = 0;
+      game.hackerCombo = 0;
+      game.modeTimer = 0;
+      game.isScatterMode = true;
+
+      game.player = {
+        x: game.playerSpawn.x,
+        y: game.playerSpawn.y,
+        dir: DIRS.RIGHT,
+        facingDir: DIRS.RIGHT,
+        nextDir: DIRS.NONE,
+        chompPhase: 0,
+        mouthOpen: 0.72 // Starts showing the crisp K silhouette
+      };
+
+      const spawnOffsets = [
+        { x: 10.5, y: 7.5, inHouse: false }, // Phisher starts right outside the Dark Web gate
+        { x: 10.5, y: 9.5, inHouse: true },
+        { x: 9.5,  y: 9.5, inHouse: true },
+        { x: 11.5, y: 9.5, inHouse: true }
+      ];
+
+      game.hackers = HACKER_SPECS.map((spec, idx) => {
+        const pos = spawnOffsets[idx];
+        return {
+          idx,
+          spec,
+          x: pos.x,
+          y: pos.y,
+          dir: idx === 0 ? DIRS.LEFT : DIRS.UP,
+          inHouse: pos.inHouse,
+          releaseTimer: spec.releaseDelay / (1 + game.levelIndex * 0.22),
+          eaten: false,
+          frightened: false,
+          lastDecisionTile: ''
+        };
+      });
+
+      updateDFCBar();
+    }
+
+    // =========================================================================
+    // 5. UI & MODAL MANAGEMENT
+    // =========================================================================
+    function renderAkeylessMarkSVG(size = 18, extraClass = '', chomp = true) {
+      const topCls = chomp ? 'class="akey-k-top"' : '';
+      const botCls = chomp ? 'class="akey-k-bottom"' : '';
+      const chevCls = chomp ? 'class="akey-k-chevron"' : '';
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg" class="overflow-visible ${extraClass}">
+          <!-- Top-Left Corner Wedge -->
+          <path ${topCls} d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+          <!-- Bottom-Left Corner Wedge -->
+          <path ${botCls} d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+          <!-- Right-Side Pointed Chevron Wedge -->
+          <path ${chevCls} d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+        </svg>
+      `;
+    }
+
+    function renderMiniKLife() {
+      return renderAkeylessMarkSVG(17, 'drop-shadow-[0_0_6px_rgba(4,216,193,0.65)]', false);
+    }
+
+    function updateHUD() {
+      scoreDisplay.textContent = String(game.score).padStart(5, '0');
+      if (game.score > highScore) {
+        highScore = game.score;
+      }
+      highScoreDisplay.textContent = String(highScore).padStart(5, '0');
+
+      const lvl = LEVELS[game.levelIndex];
+      levelBadge.textContent = `${lvl.id} / ${LEVELS.length}`;
+      levelSubtitle.textContent = `LVL ${lvl.id} • ${lvl.name} (${lvl.subtitle})`;
+
+      livesContainer.innerHTML = '';
+      for (let i = 0; i < Math.max(0, game.lives); i++) {
+        const span = document.createElement('span');
+        span.innerHTML = renderMiniKLife();
+        livesContainer.appendChild(span);
+      }
+    }
+
+    function updateDFCBar() {
+      if (game.dfcTimer > 0) {
+        dfcBarWrapper.classList.remove('hidden');
+        const pct = Math.max(0, Math.min(100, (game.dfcTimer / game.dfcMaxTime) * 100));
+        dfcProgressBar.style.width = `${pct}%`;
+        const nextBounty = Math.round(200 * Math.pow(2, Math.min(3, game.hackerCombo)) * LEVELS[game.levelIndex].scoreMultiplier);
+        dfcMultiplierText.textContent = `NEXT BOUNTY: +${nextBounty}`;
+      } else {
+        dfcBarWrapper.classList.add('hidden');
+      }
+    }
+
+    function hideModal() {
+      overlayModal.classList.add('hidden');
+    }
+
+    function renderEndRunModal({ isVictory, lvl, hasSubmitted = false, savedRank = 0 }) {
+      const canSubmit = !hasSubmitted && qualifiesForTop10(game.score);
+
+      const headerBlock = isVictory
+        ? `
+          <div class="mb-1.5">${renderAkeylessMarkSVG(30, 'drop-shadow-[0_0_12px_rgba(4,216,193,0.85)]', true)}</div>
+          <div class="text-[#38F6E0] font-mono-arcade text-[10px] uppercase tracking-widest mb-0.5">ZERO-TRUST MASTERED</div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1">ALL 3 VAULTS SECURED!</h2>
+        `
+        : `
+          <div class="text-rose-400 font-mono-arcade text-[10px] uppercase tracking-widest mb-0.5">BREACH DETECTED</div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1">VAULT COMPROMISED</h2>
+        `;
+
+      const scoreSummaryBlock = `
+        <div class="w-full bg-slate-900/90 border border-slate-800 rounded-xl px-3 py-1.5 mb-2.5 font-mono-arcade text-xs flex justify-around">
+          <div><div class="text-slate-400 text-[9px]">YOUR SCORE</div><div class="text-cyan-300 font-bold text-sm">${String(game.score).padStart(5, '0')}</div></div>
+          <div><div class="text-slate-400 text-[9px]">TOP RECORD</div><div class="text-amber-300 font-bold text-sm">${String(highScore).padStart(5, '0')}</div></div>
+        </div>
+      `;
+
+      const nameFormBlock = canSubmit
+        ? `
+          <form id="highScoreForm" class="w-full bg-[#04D8C1]/10 border border-[#04D8C1]/45 rounded-xl p-2.5 mb-2.5 text-left">
+            <label for="playerFullNameInput" class="block text-[10px] font-mono-arcade uppercase tracking-wider text-[#38F6E0] font-bold mb-1">
+              NEW TOP 10 RECORD! ENTER YOUR FULL NAME:
+            </label>
+            <div class="flex gap-1.5">
+              <input
+                id="playerFullNameInput"
+                type="text"
+                maxlength="28"
+                required
+                placeholder="e.g. Dana Cohen"
+                autocomplete="name"
+                class="flex-1 min-w-0 bg-slate-950/90 border border-cyan-400/50 focus:border-[#04D8C1] focus:outline-none rounded-lg px-2.5 py-1.5 text-xs text-white placeholder-slate-500 font-medium"
+              />
+              <button type="submit" class="arcade-btn-primary px-3 py-1.5 rounded-lg font-extrabold text-[11px] uppercase tracking-wider shrink-0">
+                SAVE
+              </button>
+            </div>
+          </form>
+        `
+        : hasSubmitted
+        ? `
+          <div class="w-full bg-emerald-500/15 border border-emerald-400/40 rounded-lg px-2.5 py-1.5 mb-2.5 text-[11px] font-mono-arcade text-emerald-300 font-bold">
+            SAVED TO VAULT LEADERBOARD AT RANK #${savedRank}!
+          </div>
+        `
+        : '';
+
+      modalContent.innerHTML = `
+        ${headerBlock}
+        ${scoreSummaryBlock}
+        ${nameFormBlock}
+        ${renderLeaderboardTableHTML(hasSubmitted ? lastSubmittedEntryId : null, 'max-h-36')}
+        <button id="modalActionBtn" class="arcade-btn-primary w-full py-2.5 px-5 rounded-xl font-extrabold tracking-wider text-sm uppercase">
+          ${isVictory ? 'PLAY AGAIN' : 'REBOOT & ROTATE KEYS'}
+        </button>
+      `;
+
+      const form = document.getElementById('highScoreForm');
+      if (form) {
+        const input = document.getElementById('playerFullNameInput');
+        if (input) setTimeout(() => input.focus(), 40);
+        form.addEventListener('submit', (ev) => {
+          ev.preventDefault();
+          const enteredName = input ? input.value : '';
+          if (!enteredName.trim()) return;
+          const rank = addScoreToLeaderboard(enteredName, game.score, lvl.id);
+          renderEndRunModal({ isVictory, lvl, hasSubmitted: true, savedRank: rank });
+        });
+      }
+
+      document.getElementById('modalActionBtn').onclick = () => startNewGame();
+    }
+
+    function showModal(type) {
+      overlayModal.classList.remove('hidden');
+      const lvl = LEVELS[game.levelIndex];
+
+      if (type === 'START') {
+        modalContent.innerHTML = `
+          <div class="flex items-center justify-center gap-2.5 mb-1.5">
+            ${renderAkeylessMarkSVG(32, 'drop-shadow-[0_0_12px_rgba(4,216,193,0.75)]', true)}
+            <span class="font-extrabold tracking-[0.22em] text-xl sm:text-2xl text-white">AKEYLESS</span>
+          </div>
+          <div class="text-[10px] font-mono-arcade uppercase tracking-widest text-[#38F6E0] mb-2">Vault Chomper • Zero-Trust Arcade</div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-2.5">
+            Chomp every hardcoded <span class="text-amber-300 font-semibold">Secret Key</span> across 3 cloud environments. Grab <span class="text-cyan-300 font-semibold">DFC™ Shards</span> to rotate keys and neutralize hackers!
+          </p>
+          ${renderLeaderboardTableHTML(lastSubmittedEntryId, 'max-h-32')}
+          <button id="modalActionBtn" class="arcade-btn-primary w-full py-2.5 px-5 rounded-xl font-extrabold tracking-wider text-sm uppercase animate-pulse-glow">
+            INITIALIZE VAULT (PLAY)
+          </button>
+        `;
+        document.getElementById('modalActionBtn').onclick = () => startNewGame();
+      } else if (type === 'LEADERBOARD') {
+        modalContent.innerHTML = `
+          <div class="flex items-center justify-center gap-2 mb-1">
+            ${renderAkeylessMarkSVG(26, 'drop-shadow-[0_0_10px_rgba(4,216,193,0.7)]', true)}
+            <h2 class="text-lg font-extrabold tracking-wide text-white uppercase">TOP 10 LEADERBOARD</h2>
+          </div>
+          <p class="text-[11px] text-slate-400 mb-2.5">Highest-scoring Zero-Trust defenders in Akeyless Vault Chomper.</p>
+          ${renderLeaderboardTableHTML(lastSubmittedEntryId, 'max-h-52')}
+          <button id="modalActionBtn" class="arcade-btn-primary w-full py-2.5 px-5 rounded-xl font-extrabold tracking-wider text-sm uppercase">
+            ${game.previousStateBeforeBoard === 'PLAYING' ? 'RESUME GAME' : 'CLOSE LEADERBOARD'}
+          </button>
+        `;
+        document.getElementById('modalActionBtn').onclick = () => closeLeaderboardModal();
+      } else if (type === 'PAUSED') {
+        modalContent.innerHTML = `
+          <div class="mb-2">${renderAkeylessMarkSVG(32, '', true)}</div>
+          <h2 class="text-xl font-extrabold tracking-wide text-white mb-1">SYSTEM PAUSED</h2>
+          <p class="text-xs text-slate-400 mb-4">Vault session suspended. Press P or Resume to continue.</p>
+          <button id="modalActionBtn" class="arcade-btn-primary w-full py-2.5 px-5 rounded-xl font-extrabold tracking-wider text-sm uppercase">
+            RESUME SESSION
+          </button>
+        `;
+        document.getElementById('modalActionBtn').onclick = () => togglePause();
+      } else if (type === 'LEVEL_CLEAR') {
+        const nextLvl = LEVELS[game.levelIndex + 1];
+        modalContent.innerHTML = `
+          <div class="mb-2">${renderAkeylessMarkSVG(32, 'drop-shadow-[0_0_10px_rgba(4,216,193,0.7)]', true)}</div>
+          <div class="text-[10px] font-mono-arcade uppercase tracking-widest text-emerald-400 mb-1">STAGE ${lvl.id} SECURED</div>
+          <h2 class="text-lg sm:text-xl font-extrabold text-white mb-1">${lvl.name} Cleared!</h2>
+          <p class="text-xs text-slate-300 mb-3">${lvl.clearanceNote}</p>
+          <div class="font-mono-arcade text-sm font-bold text-amber-300 bg-slate-900/90 border border-slate-800 rounded-lg px-3 py-1.5 mb-4">
+            CURRENT SCORE: ${String(game.score).padStart(5, '0')}
+          </div>
+          <button id="modalActionBtn" class="arcade-btn-primary w-full py-2.5 px-5 rounded-xl font-extrabold tracking-wider text-sm uppercase">
+            ENTER STAGE ${nextLvl.id}: ${nextLvl.name.toUpperCase()}
+          </button>
+        `;
+        document.getElementById('modalActionBtn').onclick = () => {
+          hideModal();
+          loadLevel(game.levelIndex + 1);
+          game.state = 'READY';
+          game.readyTimer = 1.4;
+        };
+      } else if (type === 'GAME_OVER') {
+        renderEndRunModal({ isVictory: false, lvl, hasSubmitted: false });
+      } else if (type === 'VICTORY') {
+        renderEndRunModal({ isVictory: true, lvl, hasSubmitted: false });
+      }
+    }
+
+    function openLeaderboardModal() {
+      if (game.state === 'LEADERBOARD') {
+        closeLeaderboardModal();
+        return;
+      }
+      game.previousStateBeforeBoard = game.state;
+      game.state = 'LEADERBOARD';
+      showModal('LEADERBOARD');
+    }
+
+    function closeLeaderboardModal() {
+      const prev = game.previousStateBeforeBoard || 'START';
+      game.previousStateBeforeBoard = null;
+      if (prev === 'PLAYING') {
+        hideModal();
+        game.state = 'PLAYING';
+      } else {
+        game.state = prev;
+        showModal(prev);
+      }
+    }
+
+    function startNewGame() {
+      sfx.init();
+      hideModal();
+      game.score = 0;
+      game.lives = 3;
+      pauseText.textContent = 'PAUSE';
+      loadLevel(0);
+      game.state = 'READY';
+      game.readyTimer = 1.4;
+    }
+
+    function togglePause() {
+      if (game.state === 'PLAYING') {
+        game.state = 'PAUSED';
+        pauseText.textContent = 'RESUME';
+        showModal('PAUSED');
+      } else if (game.state === 'PAUSED') {
+        hideModal();
+        pauseText.textContent = 'PAUSE';
+        game.state = 'PLAYING';
+      }
+    }
+
+    // =========================================================================
+    // 6. GRID & NAVIGATION HELPERS
+    // =========================================================================
+    function addFloatingText(x, y, text, color = '#00E5FF') {
+      game.floatingTexts.push({ x, y, text, color, life: 1.0, maxLife: 1.0 });
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const angle = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const speed = 1.5 + Math.random() * 3.5;
+        game.particles.push({
+          x,
+          y,
+          vx: Math.cos(angle) * speed,
+          vy: Math.sin(angle) * speed,
+          color,
+          life: 0.45 + Math.random() * 0.25,
+          maxLife: 0.7
+        });
+      }
+    }
+
+    function isWalkable(c, r, allowDoor = false) {
+      if (r < 0 || r >= ROWS) return false;
+      // Horizontal Cloud Warp Tunnel
+      if (c < 0 || c >= COLS) {
+        return r === 5 || r === 9 || r === 13;
+      }
+      const cell = game.grid[r][c];
+      if (cell === '#') return false;
+      if (cell === '-' && !allowDoor) return false;
+      return true;
+    }
+
+    function wrapX(x) {
+      if (x < 0) return x + COLS;
+      if (x >= COLS) return x - COLS;
+      return x;
+    }
+
+    // =========================================================================
+    // 7. PLAYER & HACKER MOVEMENT / AI UPDATES
+    // =========================================================================
+    function updatePlayer(dt) {
+      const p = game.player;
+      const lvl = LEVELS[game.levelIndex];
+      const speed = lvl.playerSpeed;
+
+      const curCol = Math.floor(wrapX(p.x));
+      const curRow = Math.floor(p.y);
+      const centerX = curCol + 0.5;
+      const centerY = curRow + 0.5;
+
+      // Expire brief click-grace buffer so turns never fire late into future intersections
+      if (p.nextDir !== DIRS.NONE && p.nextDirTimer > 0) {
+        p.nextDirTimer -= dt;
+        if (p.nextDirTimer <= 0) {
+          p.nextDir = DIRS.NONE;
+        }
+      }
+
+      // 1. Direct turn handling at current tile (no predictive look-ahead into future intersections)
+      if (p.nextDir !== DIRS.NONE && p.nextDir !== p.dir) {
+        const isOpposite = (p.nextDir.x === -p.dir.x && p.nextDir.y === -p.dir.y);
+        if (isOpposite) {
+          p.dir = p.nextDir;
+          p.facingDir = p.nextDir;
+          p.nextDir = DIRS.NONE;
+        } else {
+          const distToCenter = Math.hypot(p.x - centerX, p.y - centerY);
+          // Sensitive turn threshold at the current tile without predicting future intersections
+          if (distToCenter < 0.34 && isWalkable(curCol + p.nextDir.x, curRow + p.nextDir.y, false)) {
+            p.x = centerX;
+            p.y = centerY;
+            p.dir = p.nextDir;
+            p.facingDir = p.nextDir;
+            p.nextDir = DIRS.NONE;
+          }
+        }
+      }
+
+      // 2. Move along active direction & clamp at walls
+      if (p.dir !== DIRS.NONE) {
+        const prevX = p.x;
+        const prevY = p.y;
+        let nextX = p.x + p.dir.x * speed * dt;
+        let nextY = p.y + p.dir.y * speed * dt;
+
+        const aheadCol = curCol + p.dir.x;
+        const aheadRow = curRow + p.dir.y;
+
+        if (!isWalkable(aheadCol, aheadRow, false)) {
+          if (p.dir.x > 0 && nextX > centerX) nextX = centerX;
+          if (p.dir.x < 0 && nextX < centerX) nextX = centerX;
+          if (p.dir.y > 0 && nextY > centerY) nextY = centerY;
+          if (p.dir.y < 0 && nextY < centerY) nextY = centerY;
+        }
+
+        p.x = wrapX(nextX);
+        p.y = nextY;
+
+        const movedDist = Math.hypot(p.x - prevX, p.y - prevY);
+
+        // Animate the Akeyless K chomping arms when moving!
+        if (movedDist > 0.001 && movedDist < 2) {
+          p.chompPhase += dt * 21;
+          // Snappy oscillation between clamped chomp (0.10) and wide-open K silhouette (0.80)
+          p.mouthOpen = 0.10 + 0.35 * (1 + Math.sin(p.chompPhase));
+        } else {
+          p.mouthOpen += (0.72 - p.mouthOpen) * Math.min(1, dt * 10);
+        }
+      }
+
+      // 3. Collect Keys & DFC™ Shards on current tile
+      const tileC = Math.floor(wrapX(p.x));
+      const tileR = Math.floor(p.y);
+      if (tileR >= 0 && tileR < ROWS && tileC >= 0 && tileC < COLS) {
+        const cell = game.grid[tileR][tileC];
+        if (cell === '.') {
+          game.grid[tileR][tileC] = ' ';
+          game.dotsRemaining--;
+          game.score += Math.round(10 * lvl.scoreMultiplier);
+          sfx.chompKey();
+          spawnParticles(tileC + 0.5, tileR + 0.5, '#FFD166', 4);
+          updateHUD();
+        } else if (cell === 'o') {
+          game.grid[tileR][tileC] = ' ';
+          game.dotsRemaining--;
+          game.score += Math.round(50 * lvl.scoreMultiplier);
+          game.dfcTimer = lvl.dfcDuration;
+          game.hackerCombo = 0;
+          sfx.powerShard();
+          spawnParticles(tileC + 0.5, tileR + 0.5, '#00E5FF', 16);
+          addFloatingText(tileC + 0.5, tileR + 0.2, 'DFC™ ROTATE!', '#00E5FF');
+          for (const h of game.hackers) {
+            if (!h.eaten && !h.inHouse) {
+              h.frightened = true;
+              h.dir = { x: -h.dir.x, y: -h.dir.y, name: 'REV' };
+              h.lastDecisionTile = '';
+            }
+          }
+          updateHUD();
+          updateDFCBar();
+        }
+
+        // Spawn bonus high-value secret at 35% and 70% cleared
+        const eatenCount = game.totalDots - game.dotsRemaining;
+        const threshold1 = Math.floor(game.totalDots * 0.35);
+        const threshold2 = Math.floor(game.totalDots * 0.70);
+        if (!game.bonusItem && ((game.bonusSpawnedCount === 0 && eatenCount >= threshold1) ||
+            (game.bonusSpawnedCount === 1 && eatenCount >= threshold2))) {
+          const spec = BONUS_SECRET_TYPES[(game.levelIndex + game.bonusSpawnedCount) % BONUS_SECRET_TYPES.length];
+          game.bonusItem = {
+            x: 10.5,
+            y: 11.5,
+            spec,
+            timer: 9.5
+          };
+          game.bonusSpawnedCount++;
+        }
+
+        // Collect Bonus Secret Item
+        if (game.bonusItem && Math.hypot(p.x - game.bonusItem.x, p.y - game.bonusItem.y) < 0.65) {
+          const pts = Math.round(game.bonusItem.spec.points * lvl.scoreMultiplier);
+          game.score += pts;
+          sfx.bonusSecret();
+          spawnParticles(game.bonusItem.x, game.bonusItem.y, game.bonusItem.spec.color, 18);
+          addFloatingText(game.bonusItem.x, game.bonusItem.y - 0.3, `${game.bonusItem.spec.label} +${pts}`, game.bonusItem.spec.glow);
+          game.bonusItem = null;
+          updateHUD();
+        }
+
+        // Check Stage Clear
+        if (game.dotsRemaining <= 0) {
+          sfx.levelClear();
+          if (game.levelIndex + 1 < LEVELS.length) {
+            game.state = 'LEVEL_CLEAR';
+            showModal('LEVEL_CLEAR');
+          } else {
+            game.state = 'VICTORY';
+            showModal('VICTORY');
+          }
+        }
+      }
+    }
+
+    function chooseHackerDirection(h, col, row) {
+      const candidates = [DIRS.UP, DIRS.LEFT, DIRS.DOWN, DIRS.RIGHT];
+      const valid = [];
+
+      for (const d of candidates) {
+        // Prevent immediate 180-degree reversal unless trapped
+        if (d.x === -h.dir.x && d.y === -h.dir.y) continue;
+        const allowDoor = h.eaten || h.inHouse;
+        if (isWalkable(col + d.x, row + d.y, allowDoor)) {
+          valid.push(d);
+        }
+      }
+
+      if (valid.length === 0) {
+        return { x: -h.dir.x, y: -h.dir.y, name: 'REV' };
+      }
+      if (valid.length === 1) return valid[0];
+
+      if (h.frightened && !h.eaten) {
+        return valid[Math.floor(Math.random() * valid.length)];
+      }
+
+      // Determine target tile based on state & hacker archetype
+      let targetX = game.player.x;
+      let targetY = game.player.y;
+
+      if (h.eaten) {
+        targetX = game.homeCenter.x;
+        targetY = game.homeCenter.y;
+      } else if (game.isScatterMode) {
+        targetX = h.spec.scatterTarget.x + 0.5;
+        targetY = h.spec.scatterTarget.y + 0.5;
+      } else {
+        // Archetype AI behaviors
+        if (h.idx === 0) {
+          // Phisher: Direct pursuit
+          targetX = game.player.x;
+          targetY = game.player.y;
+        } else if (h.idx === 1) {
+          // MITM: Ambushes 4 tiles ahead of Akeyless K
+          targetX = game.player.x + game.player.facingDir.x * 4;
+          targetY = game.player.y + game.player.facingDir.y * 4;
+        } else if (h.idx === 2) {
+          // Brute-Force: Aggressive flanker
+          targetX = game.player.x - game.player.facingDir.x * 2;
+          targetY = game.player.y - game.player.facingDir.y * 2;
+        } else {
+          // Shadow-IT: Pursues from afar, scatters when close
+          const dist = Math.hypot(h.x - game.player.x, h.y - game.player.y);
+          if (dist < 6) {
+            targetX = h.spec.scatterTarget.x + 0.5;
+            targetY = h.spec.scatterTarget.y + 0.5;
+          }
+        }
+      }
+
+      let bestDir = valid[0];
+      let bestDist = Infinity;
+      for (const d of valid) {
+        const nx = col + d.x + 0.5;
+        const ny = row + d.y + 0.5;
+        const dist = Math.hypot(nx - targetX, ny - targetY);
+        if (dist < bestDist) {
+          bestDist = dist;
+          bestDir = d;
+        }
+      }
+      return bestDir;
+    }
+
+    function updateHackers(dt) {
+      const lvl = LEVELS[game.levelIndex];
+
+      // Update DFC Zero-Trust Power Timer
+      if (game.dfcTimer > 0) {
+        game.dfcTimer -= dt;
+        if (game.dfcTimer <= 0) {
+          game.dfcTimer = 0;
+          for (const h of game.hackers) h.frightened = false;
+        }
+        updateDFCBar();
+      }
+
+      // Alternate between scatter and chase waves
+      game.modeTimer += dt;
+      if (game.isScatterMode && game.modeTimer > 6) {
+        game.isScatterMode = false;
+        game.modeTimer = 0;
+      } else if (!game.isScatterMode && game.modeTimer > 18) {
+        game.isScatterMode = true;
+        game.modeTimer = 0;
+      }
+
+      for (const h of game.hackers) {
+        // Handle Dark Web spawn chamber release
+        if (h.inHouse) {
+          h.releaseTimer -= dt;
+          if (h.releaseTimer <= 0) {
+            // Glide smoothly out through the Dark Web gate at (10.5, 7.5)
+            const exitX = 10.5;
+            const exitY = 7.5;
+            const dx = exitX - h.x;
+            const dy = exitY - h.y;
+            const dist = Math.hypot(dx, dy);
+            if (dist < 0.12) {
+              h.x = exitX;
+              h.y = exitY;
+              h.inHouse = false;
+              h.dir = Math.random() < 0.5 ? DIRS.LEFT : DIRS.RIGHT;
+              h.lastDecisionTile = '';
+            } else {
+              const step = Math.min(dist, 3.8 * dt);
+              h.x += (dx / dist) * step;
+              h.y += (dy / dist) * step;
+            }
+            continue;
+          } else {
+            // Subtle idle bob inside spawn house
+            h.y = 9.5 + Math.sin(game.globalTime * 5 + h.idx) * 0.16;
+            continue;
+          }
+        }
+
+        // Eaten hacker returning to base
+        if (h.eaten) {
+          const distHome = Math.hypot(h.x - game.homeCenter.x, h.y - game.homeCenter.y);
+          if (distHome < 0.45) {
+            h.x = game.homeCenter.x;
+            h.y = game.homeCenter.y;
+            h.eaten = false;
+            h.frightened = false;
+            h.inHouse = true;
+            h.releaseTimer = 1.2;
+            continue;
+          }
+        }
+
+        const speed = h.eaten
+          ? lvl.hackerSpeed * 1.85
+          : (h.frightened ? lvl.frightenedSpeed : lvl.hackerSpeed);
+
+        const col = Math.floor(wrapX(h.x));
+        const row = Math.floor(h.y);
+        const centerX = col + 0.5;
+        const centerY = row + 0.5;
+        const distCenter = Math.hypot(h.x - centerX, h.y - centerY);
+        const tileKey = `${col},${row}`;
+
+        if (distCenter < 0.16 && h.lastDecisionTile !== tileKey) {
+          h.x = centerX;
+          h.y = centerY;
+          h.dir = chooseHackerDirection(h, col, row);
+          h.lastDecisionTile = tileKey;
+        }
+
+        let nextX = h.x + h.dir.x * speed * dt;
+        let nextY = h.y + h.dir.y * speed * dt;
+        const allowDoor = h.eaten || h.inHouse;
+
+        if (!isWalkable(col + h.dir.x, row + h.dir.y, allowDoor)) {
+          if (h.dir.x > 0 && nextX > centerX) nextX = centerX;
+          if (h.dir.x < 0 && nextX < centerX) nextX = centerX;
+          if (h.dir.y > 0 && nextY > centerY) nextY = centerY;
+          if (h.dir.y < 0 && nextY < centerY) nextY = centerY;
+          h.lastDecisionTile = '';
+        }
+
+        h.x = wrapX(nextX);
+        h.y = nextY;
+
+        // Check Collision with Akeyless K
+        const playerDist = Math.hypot(h.x - game.player.x, h.y - game.player.y);
+        if (playerDist < 0.58 && !h.eaten) {
+          if (h.frightened) {
+            h.eaten = true;
+            h.frightened = false;
+            h.lastDecisionTile = '';
+            const bounty = Math.round(200 * Math.pow(2, Math.min(3, game.hackerCombo)) * lvl.scoreMultiplier);
+            game.hackerCombo++;
+            game.score += bounty;
+            sfx.eatHacker();
+            spawnParticles(h.x, h.y, '#00E5FF', 18);
+            addFloatingText(h.x, h.y - 0.3, `+${bounty}`, '#38F6E0');
+            updateHUD();
+            updateDFCBar();
+          } else {
+            // Player caught by hacker!
+            sfx.playerHit();
+            spawnParticles(game.player.x, game.player.y, '#04D8C1', 24);
+            game.state = 'DYING';
+            game.deathTimer = 1.05;
+            return;
+          }
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. RESPONSIVE CANVAS RESIZING & RENDERING PIPELINE
+    // =========================================================================
+    function resizeCanvas() {
+      const availW = Math.min(540, window.innerWidth - 16);
+      const headerH = gameHeader ? gameHeader.offsetHeight : 88;
+      const footerH = gameFooter ? gameFooter.offsetHeight : 36;
+      const availH = Math.max(200, window.innerHeight - headerH - footerH - 22);
+      const size = Math.floor(Math.min(availW, availH));
+
+      if (canvasShell.style.width !== `${size}px`) {
+        canvasShell.style.width = `${size}px`;
+        canvasShell.style.height = `${size}px`;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetPx = Math.max(210, Math.floor((size - 6) * dpr));
+      if (canvas.width !== targetPx || canvas.height !== targetPx) {
+        canvas.width = targetPx;
+        canvas.height = targetPx;
+      }
+    }
+
+    function drawMaze(tileSize) {
+      if (!game.grid || game.grid.length < ROWS) return;
+      const lvl = LEVELS[game.levelIndex];
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Subtle cyber floor grid lines
+      ctx.strokeStyle = 'rgba(0, 102, 255, 0.06)';
+      ctx.lineWidth = 1;
+      for (let i = 1; i < COLS; i++) {
+        ctx.beginPath();
+        ctx.moveTo(i * tileSize, 0);
+        ctx.lineTo(i * tileSize, canvas.height);
+        ctx.stroke();
+      }
+      for (let j = 1; j < ROWS; j++) {
+        ctx.beginPath();
+        ctx.moveTo(0, j * tileSize);
+        ctx.lineTo(canvas.width, j * tileSize);
+        ctx.stroke();
+      }
+
+      const isWall = (c, r) => {
+        if (r < 0 || r >= ROWS || c < 0 || c >= COLS) return false;
+        return game.grid[r][c] === '#';
+      };
+
+      // Draw connected neon firewall blocks
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = game.grid[r][c];
+          const x = c * tileSize;
+          const y = r * tileSize;
+
+          if (cell === '#') {
+            const top = isWall(c, r - 1);
+            const bot = isWall(c, r + 1);
+            const left = isWall(c - 1, r);
+            const right = isWall(c + 1, r);
+
+            const pad = tileSize * 0.14;
+            const bx = left ? x : x + pad;
+            const by = top ? y : y + pad;
+            const bw = (right ? x + tileSize : x + tileSize - pad) - bx;
+            const bh = (bot ? y + tileSize : y + tileSize - pad) - by;
+
+            ctx.fillStyle = 'rgba(0, 58, 150, 0.34)';
+            ctx.fillRect(bx, by, bw, bh);
+
+            ctx.strokeStyle = lvl.wallGlow;
+            ctx.lineWidth = Math.max(1.5, tileSize * 0.08);
+            ctx.shadowColor = lvl.wallPrimary;
+            ctx.shadowBlur = 6;
+
+            ctx.beginPath();
+            if (!top) { ctx.moveTo(bx, by); ctx.lineTo(bx + bw, by); }
+            if (!bot) { ctx.moveTo(bx, by + bh); ctx.lineTo(bx + bw, by + bh); }
+            if (!left) { ctx.moveTo(bx, by); ctx.lineTo(bx, by + bh); }
+            if (!right) { ctx.moveTo(bx + bw, by); ctx.lineTo(bx + bw, by + bh); }
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          } else if (cell === '-') {
+            // Dark Web Hacker Gate
+            ctx.strokeStyle = '#F43F5E';
+            ctx.lineWidth = Math.max(2.5, tileSize * 0.14);
+            ctx.shadowColor = '#F43F5E';
+            ctx.shadowBlur = 8;
+            ctx.beginPath();
+            ctx.moveTo(x + 2, y + tileSize * 0.5);
+            ctx.lineTo(x + tileSize - 2, y + tileSize * 0.5);
+            ctx.stroke();
+            ctx.shadowBlur = 0;
+          }
+        }
+      }
+    }
+
+    function drawCollectibles(tileSize) {
+      for (let r = 0; r < ROWS; r++) {
+        for (let c = 0; c < COLS; c++) {
+          const cell = game.grid[r][c];
+          const cx = (c + 0.5) * tileSize;
+          const cy = (r + 0.5) * tileSize;
+
+          if (cell === '.') {
+            // Golden Mini Key Collectible
+            const kr = tileSize * 0.13;
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.fillStyle = '#FFD166';
+            ctx.strokeStyle = '#FFD166';
+            ctx.lineWidth = Math.max(1.4, tileSize * 0.065);
+
+            // Key Bow (Ring)
+            ctx.beginPath();
+            ctx.arc(-kr * 0.65, 0, kr * 0.72, 0, Math.PI * 2);
+            ctx.stroke();
+
+            // Key Shaft & Teeth
+            ctx.beginPath();
+            ctx.moveTo(0, 0);
+            ctx.lineTo(kr * 1.45, 0);
+            ctx.moveTo(kr * 0.85, 0);
+            ctx.lineTo(kr * 0.85, kr * 0.65);
+            ctx.moveTo(kr * 1.35, 0);
+            ctx.lineTo(kr * 1.35, kr * 0.65);
+            ctx.stroke();
+            ctx.restore();
+          } else if (cell === 'o') {
+            // Pulsing DFC™ Zero-Trust Shard
+            const pulse = 1 + 0.18 * Math.sin(game.globalTime * 7 + c + r);
+            const sr = tileSize * 0.28 * pulse;
+
+            ctx.save();
+            ctx.translate(cx, cy);
+            ctx.rotate(game.globalTime * 1.8);
+            ctx.shadowColor = '#00E5FF';
+            ctx.shadowBlur = 12;
+            ctx.fillStyle = '#04D8C1';
+            ctx.strokeStyle = '#FFFFFF';
+            ctx.lineWidth = 1.3;
+
+            ctx.beginPath();
+            ctx.moveTo(0, -sr);
+            ctx.lineTo(sr * 0.78, 0);
+            ctx.lineTo(0, sr);
+            ctx.lineTo(-sr * 0.78, 0);
+            ctx.closePath();
+            ctx.fill();
+            ctx.stroke();
+            ctx.restore();
+          }
+        }
+      }
+
+      // Draw Bonus High-Value Secret Collectible (SSH / TLS / API / Dynamic Secret)
+      if (game.bonusItem) {
+        const b = game.bonusItem;
+        const bx = b.x * tileSize;
+        const by = b.y * tileSize;
+        const bob = Math.sin(game.globalTime * 6) * tileSize * 0.08;
+        const br = tileSize * 0.34;
+
+        ctx.save();
+        ctx.translate(bx, by + bob);
+        ctx.shadowColor = b.spec.glow;
+        ctx.shadowBlur = 12;
+        ctx.fillStyle = b.spec.color;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+
+        // Hexagon Secret Token
+        ctx.beginPath();
+        for (let i = 0; i < 6; i++) {
+          const ang = (Math.PI / 3) * i - Math.PI / 6;
+          const px = Math.cos(ang) * br;
+          const py = Math.sin(ang) * br;
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.shadowBlur = 0;
+        ctx.fillStyle = '#060A15';
+        ctx.font = `900 ${Math.max(8, tileSize * 0.25)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText('KEY', 0, 0.5);
+        ctx.restore();
+      }
+    }
+
+    /**
+     * Renders the Animated 3-Piece #04D8C1 Akeyless 'K' Player Character
+     */
+    function drawAkeylessK(tileSize) {
+      const p = game.player;
+      const px = p.x * tileSize;
+      const py = p.y * tileSize;
+      const R = tileSize * 0.45;
+
+      ctx.save();
+      ctx.translate(px, py);
+
+      if (game.state === 'DYING') {
+        const progress = Math.max(0, game.deathTimer / 1.05);
+        ctx.scale(progress, progress);
+        ctx.rotate((1 - progress) * Math.PI * 3);
+      } else {
+        // Orient the K mouth toward the movement direction
+        if (p.facingDir === DIRS.LEFT) {
+          ctx.scale(-1, 1);
+        } else if (p.facingDir === DIRS.UP) {
+          ctx.rotate(-Math.PI / 2);
+        } else if (p.facingDir === DIRS.DOWN) {
+          ctx.rotate(Math.PI / 2);
+        }
+      }
+
+      // Soft turquoise neon aura behind the Akeyless K
+      const aura = ctx.createRadialGradient(0, 0, R * 0.15, 0, 0, R * 1.5);
+      aura.addColorStop(0, 'rgba(4, 216, 193, 0.36)');
+      aura.addColorStop(1, 'rgba(2, 158, 141, 0)');
+      ctx.fillStyle = aura;
+      ctx.beginPath();
+      ctx.arc(0, 0, R * 1.5, 0, Math.PI * 2);
+      ctx.fill();
+
+      // Normalized chomp factor: 0 = jaws clamped shut on a key, 1 = wide-open classic Akeyless K mark
+      const chompRatio = Math.max(0, Math.min(1, (p.mouthOpen - 0.10) / 0.70));
+      const jawFactor = 1 - chompRatio; // 0 when open (classic logo proportions), 1 when clamped shut
+
+      // Scale factor so 100x100 logo coordinates map cleanly to [-R, +R]
+      const s = (R * 1.92) / 100;
+      const cr = 5.5 * s; // Rounded corner radius matching the brand mark
+
+      ctx.fillStyle = '#04D8C1';
+      ctx.strokeStyle = '#029E8D';
+      ctx.lineWidth = Math.max(1, R * 0.055);
+      ctx.shadowColor = '#38F6E0';
+      ctx.shadowBlur = 9;
+
+      // 1. TOP-LEFT CORNER WEDGE (Hinged at top-left outer corner, swings downward into the K mouth on chomp)
+      ctx.save();
+      ctx.translate(-44 * s, -44 * s);
+      ctx.rotate(jawFactor * 0.34);
+      ctx.translate(44 * s, 44 * s);
+      ctx.beginPath();
+      ctx.moveTo(-44 * s + cr, -44 * s);
+      ctx.lineTo(-4 * s, -44 * s);
+      ctx.quadraticCurveTo(-1 * s, -44 * s, -3 * s, -41 * s);
+      ctx.lineTo(-41 * s, -3 * s);
+      ctx.quadraticCurveTo(-44 * s, -1 * s, -44 * s, -4 * s);
+      ctx.lineTo(-44 * s, -44 * s + cr);
+      ctx.quadraticCurveTo(-44 * s, -44 * s, -44 * s + cr, -44 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 2. BOTTOM-LEFT CORNER WEDGE (Hinged at bottom-left outer corner, swings upward into the K mouth on chomp)
+      ctx.save();
+      ctx.translate(-44 * s, 44 * s);
+      ctx.rotate(-jawFactor * 0.34);
+      ctx.translate(44 * s, -44 * s);
+      ctx.beginPath();
+      ctx.moveTo(-44 * s, 4 * s);
+      ctx.quadraticCurveTo(-44 * s, 1 * s, -41 * s, 3 * s);
+      ctx.lineTo(-3 * s, 41 * s);
+      ctx.quadraticCurveTo(-1 * s, 44 * s, -4 * s, 44 * s);
+      ctx.lineTo(-44 * s + cr, 44 * s);
+      ctx.quadraticCurveTo(-44 * s, 44 * s, -44 * s, 44 * s - cr);
+      ctx.lineTo(-44 * s, 4 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+
+      // 3. RIGHT-SIDE POINTED CHEVRON WEDGE (Lunges forward & clamps its upper/lower jaws together on chomp)
+      ctx.save();
+      const lungeX = -jawFactor * 14 * s;
+      const pinchY = 1 - jawFactor * 0.24;
+      ctx.translate(lungeX, 0);
+      ctx.scale(1, pinchY);
+      ctx.beginPath();
+      // Top-right rounded corner
+      ctx.moveTo(44 * s - cr, -44 * s);
+      ctx.quadraticCurveTo(44 * s, -44 * s, 44 * s, -44 * s + cr);
+      // Right vertical edge down to bottom-right rounded corner
+      ctx.lineTo(44 * s, 44 * s - cr);
+      ctx.quadraticCurveTo(44 * s, 44 * s, 44 * s - cr, 44 * s);
+      // Bottom flat edge to angled lower-left foot
+      ctx.lineTo(14 * s, 44 * s);
+      ctx.quadraticCurveTo(10 * s, 44 * s, 7.5 * s, 41.5 * s);
+      // Left-pointing vertex tip at center-left of the K
+      ctx.lineTo(-27.5 * s, 3.5 * s);
+      ctx.quadraticCurveTo(-30.5 * s, 0, -27.5 * s, -3.5 * s);
+      // Angled upper-left edge back to top flat edge
+      ctx.lineTo(7.5 * s, -41.5 * s);
+      ctx.quadraticCurveTo(10 * s, -44 * s, 14 * s, -44 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Subtle bright mint highlight edge along the chevron's inner chomping bevel
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#38F6E0';
+      ctx.lineWidth = Math.max(1, R * 0.045);
+      ctx.beginPath();
+      ctx.moveTo(9 * s, -39 * s);
+      ctx.lineTo(-25.5 * s, 0);
+      ctx.lineTo(9 * s, 39 * s);
+      ctx.stroke();
+      ctx.restore();
+
+      ctx.restore();
+    }
+
+    /**
+     * Renders the 4 Hooded Hacker Ghosts
+     * - Hooded cloak silhouette with digital glitch hem
+     * - Glowing cyber-visor lenses angled toward movement
+     * - Vulnerable binary glitch mode + Eaten scurrying visor mode
+     */
+    function drawHackers(tileSize) {
+      for (const h of game.hackers) {
+        const hx = h.x * tileSize;
+        const hy = h.y * tileSize;
+        const R = tileSize * 0.45;
+
+        ctx.save();
+        ctx.translate(hx, hy);
+
+        const lookX = h.dir.x * R * 0.18;
+        const lookY = h.dir.y * R * 0.15;
+
+        // EATEN STATE: Floating glowing hacker visor + terminal trail scurrying back
+        if (h.eaten) {
+          ctx.fillStyle = '#0F172A';
+          ctx.strokeStyle = '#00E5FF';
+          ctx.lineWidth = 2;
+          ctx.beginPath();
+          ctx.roundRect(-R * 0.65, -R * 0.32, R * 1.3, R * 0.62, 4);
+          ctx.fill();
+          ctx.stroke();
+
+          ctx.fillStyle = '#00E5FF';
+          ctx.fillRect(-R * 0.42 + lookX * 0.5, -R * 0.12 + lookY * 0.5, R * 0.32, R * 0.22);
+          ctx.fillRect(R * 0.10 + lookX * 0.5, -R * 0.12 + lookY * 0.5, R * 0.32, R * 0.22);
+          ctx.restore();
+          continue;
+        }
+
+        const isFlashing = h.frightened && game.dfcTimer < 2.0 && Math.floor(game.globalTime * 9) % 2 === 0;
+        const hoodFill = h.frightened
+          ? (isFlashing ? '#E0F2FE' : '#0369A1')
+          : h.spec.hoodColor;
+        const glowCol = h.frightened ? '#00E5FF' : h.spec.glowColor;
+
+        // Subtle glitch jitter when vulnerable
+        if (h.frightened) {
+          ctx.translate((Math.random() - 0.5) * 2.2, 0);
+        }
+
+        // Outer neon hacker aura
+        ctx.shadowColor = glowCol;
+        ctx.shadowBlur = 10;
+
+        // Hooded Hacker Silhouette (Pointed cyber-hood peak + digital cloak waves)
+        ctx.fillStyle = hoodFill;
+        ctx.beginPath();
+        ctx.moveTo(0, -R * 1.05); // Pointed hacker hood tip
+        ctx.quadraticCurveTo(R * 0.98, -R * 0.72, R * 0.92, R * 0.2);
+        ctx.lineTo(R * 0.92, R * 0.88);
+
+        // Animated jagged cyber-cloak hem
+        const wave = Math.sin(game.globalTime * 12 + h.idx) * R * 0.12;
+        ctx.lineTo(R * 0.55, R * 0.68 + wave);
+        ctx.lineTo(R * 0.22, R * 0.92 - wave);
+        ctx.lineTo(0, R * 0.68 + wave);
+        ctx.lineTo(-R * 0.22, R * 0.92 - wave);
+        ctx.lineTo(-R * 0.55, R * 0.68 + wave);
+        ctx.lineTo(-R * 0.92, R * 0.88);
+
+        ctx.lineTo(-R * 0.92, R * 0.2);
+        ctx.quadraticCurveTo(-R * 0.98, -R * 0.72, 0, -R * 1.05);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.shadowBlur = 0;
+
+        // Dark recessed hood face shadow
+        ctx.fillStyle = h.frightened && isFlashing ? '#0F172A' : '#070B16';
+        ctx.beginPath();
+        ctx.ellipse(lookX * 0.4, -R * 0.12 + lookY * 0.3, R * 0.62, R * 0.48, 0, 0, Math.PI * 2);
+        ctx.fill();
+
+        if (h.frightened) {
+          // Panicked glitch eyes & wavy mouth!
+          const eyeCol = isFlashing ? '#FF2A55' : '#00E5FF';
+          ctx.fillStyle = eyeCol;
+          ctx.fillRect(-R * 0.36, -R * 0.26, R * 0.22, R * 0.22);
+          ctx.fillRect(R * 0.14, -R * 0.26, R * 0.22, R * 0.22);
+
+          ctx.strokeStyle = eyeCol;
+          ctx.lineWidth = 1.8;
+          ctx.beginPath();
+          ctx.moveTo(-R * 0.4, R * 0.15);
+          ctx.lineTo(-R * 0.2, R * 0.05);
+          ctx.lineTo(0, R * 0.15);
+          ctx.lineTo(R * 0.2, R * 0.05);
+          ctx.lineTo(R * 0.4, R * 0.15);
+          ctx.stroke();
+        } else {
+          // Sleek Cyber-Visor Glasses angled dangerously!
+          ctx.fillStyle = h.spec.visorColor;
+          ctx.shadowColor = h.spec.glowColor;
+          ctx.shadowBlur = 6;
+
+          // Left visor lens
+          ctx.beginPath();
+          ctx.moveTo(-R * 0.46 + lookX, -R * 0.26 + lookY);
+          ctx.lineTo(-R * 0.06 + lookX, -R * 0.14 + lookY);
+          ctx.lineTo(-R * 0.12 + lookX, -R * 0.02 + lookY);
+          ctx.lineTo(-R * 0.44 + lookX, -R * 0.10 + lookY);
+          ctx.closePath();
+          ctx.fill();
+
+          // Right visor lens
+          ctx.beginPath();
+          ctx.moveTo(R * 0.46 + lookX, -R * 0.26 + lookY);
+          ctx.lineTo(R * 0.06 + lookX, -R * 0.14 + lookY);
+          ctx.lineTo(R * 0.12 + lookX, -R * 0.02 + lookY);
+          ctx.lineTo(R * 0.44 + lookX, -R * 0.10 + lookY);
+          ctx.closePath();
+          ctx.fill();
+          ctx.shadowBlur = 0;
+        }
+
+        ctx.restore();
+      }
+    }
+
+    function drawEffects(tileSize) {
+      // Neon Burst Particles
+      for (const pt of game.particles) {
+        const alpha = Math.max(0, pt.life / pt.maxLife);
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = alpha;
+        ctx.beginPath();
+        ctx.arc(pt.x * tileSize, pt.y * tileSize, Math.max(1.8, tileSize * 0.09 * alpha), 0, Math.PI * 2);
+        ctx.fill();
+      }
+      ctx.globalAlpha = 1;
+
+      // Floating Bounty / Status Popups
+      for (const ft of game.floatingTexts) {
+        const alpha = Math.max(0, ft.life / ft.maxLife);
+        ctx.save();
+        ctx.globalAlpha = alpha;
+        ctx.font = `800 ${Math.max(10, tileSize * 0.42)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillStyle = '#060A15';
+        ctx.fillText(ft.text, ft.x * tileSize + 1, ft.y * tileSize + 1);
+        ctx.fillStyle = ft.color;
+        ctx.fillText(ft.text, ft.x * tileSize, ft.y * tileSize);
+        ctx.restore();
+      }
+
+      // Ready Countdown Banner inside Arena
+      if (game.state === 'READY') {
+        ctx.save();
+        const cx = canvas.width / 2;
+        const cy = 11.5 * tileSize;
+        ctx.fillStyle = 'rgba(6, 10, 21, 0.88)';
+        ctx.strokeStyle = '#00E5FF';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(cx - tileSize * 4.4, cy - tileSize * 0.72, tileSize * 8.8, tileSize * 1.44, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#00E5FF';
+        ctx.font = `800 ${Math.max(11, tileSize * 0.5)}px "JetBrains Mono", monospace`;
+        ctx.textAlign = 'center';
+        ctx.textBaseline = 'middle';
+        ctx.fillText(`STAGE ${LEVELS[game.levelIndex].id} • VAULT READY!`, cx, cy);
+        ctx.restore();
+      }
+    }
+
+    function renderFrame() {
+      resizeCanvas();
+      if (!game.grid || game.grid.length < ROWS) return;
+      const tileSize = canvas.width / COLS;
+
+      drawMaze(tileSize);
+      drawCollectibles(tileSize);
+      if (game.player) drawAkeylessK(tileSize);
+      drawHackers(tileSize);
+      drawEffects(tileSize);
+    }
+
+    // =========================================================================
+    // 9. MAIN GAME LOOP
+    // =========================================================================
+    let lastTimestamp = 0;
+
+    function gameLoop(timestamp) {
+      if (!lastTimestamp) lastTimestamp = timestamp;
+      const dt = Math.min(0.05, (timestamp - lastTimestamp) / 1000);
+      lastTimestamp = timestamp;
+
+      game.globalTime += dt;
+
+      // Update visual particles & popups
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+
+      for (let i = game.floatingTexts.length - 1; i >= 0; i--) {
+        const ft = game.floatingTexts[i];
+        ft.y -= 0.75 * dt;
+        ft.life -= dt;
+        if (ft.life <= 0) game.floatingTexts.splice(i, 1);
+      }
+
+      if (game.state === 'READY') {
+        game.readyTimer -= dt;
+        if (game.readyTimer <= 0) {
+          game.state = 'PLAYING';
+        }
+      } else if (game.state === 'PLAYING') {
+        if (game.bonusItem) {
+          game.bonusItem.timer -= dt;
+          if (game.bonusItem.timer <= 0) game.bonusItem = null;
+        }
+        updatePlayer(dt);
+        if (game.state === 'PLAYING') {
+          updateHackers(dt);
+        }
+      } else if (game.state === 'DYING') {
+        game.deathTimer -= dt;
+        if (game.deathTimer <= 0) {
+          game.lives--;
+          updateHUD();
+          if (game.lives <= 0) {
+            game.state = 'GAME_OVER';
+            showModal('GAME_OVER');
+          } else {
+            resetPositions();
+            game.state = 'READY';
+            game.readyTimer = 1.4;
+          }
+        }
+      }
+
+      renderFrame();
+      requestAnimationFrame(gameLoop);
+    }
+
+    // =========================================================================
+    // 10. KEYBOARD, TOUCH SWIPE & MOBILE D-PAD CONTROLS
+    // =========================================================================
+    function queueDirection(dirObj) {
+      sfx.init();
+      if (!game.player) return;
+
+      const curCol = Math.floor(wrapX(game.player.x));
+      const curRow = Math.floor(game.player.y);
+      const centerX = curCol + 0.5;
+      const centerY = curRow + 0.5;
+      const distToCenter = Math.hypot(game.player.x - centerX, game.player.y - centerY);
+
+      const isOpposite = (dirObj.x === -game.player.dir.x && dirObj.y === -game.player.dir.y);
+      const canTurnNow = isWalkable(curCol + dirObj.x, curRow + dirObj.y, false) && distToCenter < 0.34;
+
+      if (game.player.dir === DIRS.NONE || isOpposite) {
+        game.player.dir = dirObj;
+        game.player.facingDir = dirObj;
+        game.player.nextDir = DIRS.NONE;
+      } else if (canTurnNow) {
+        game.player.x = centerX;
+        game.player.y = centerY;
+        game.player.dir = dirObj;
+        game.player.facingDir = dirObj;
+        game.player.nextDir = DIRS.NONE;
+      } else {
+        // Short-lived buffer (120ms) only for the immediate click without long-range prediction
+        game.player.nextDir = dirObj;
+        game.player.nextDirTimer = 0.12;
+      }
+    }
+
+    function keyToDir(key) {
+      if (key === 'ArrowUp' || key === 'w' || key === 'W') return DIRS.UP;
+      if (key === 'ArrowDown' || key === 's' || key === 'S') return DIRS.DOWN;
+      if (key === 'ArrowLeft' || key === 'a' || key === 'A') return DIRS.LEFT;
+      if (key === 'ArrowRight' || key === 'd' || key === 'D') return DIRS.RIGHT;
+      return null;
+    }
+
+    window.addEventListener('keydown', (e) => {
+      // Allow typing spaces, letters, and Backspace normally inside the full-name input
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Escape') {
+          document.activeElement.blur();
+        }
+        return;
+      }
+
+      const key = e.key;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(key)) {
+        e.preventDefault();
+      }
+
+      const dir = keyToDir(key);
+      if (dir) {
+        if (!e.repeat) {
+          queueDirection(dir);
+        }
+      } else if (key === 'p' || key === 'P') {
+        if (game.state === 'PLAYING' || game.state === 'PAUSED') togglePause();
+      } else if (key === 'l' || key === 'L') {
+        openLeaderboardModal();
+      } else if (key === 'r' || key === 'R') {
+        startNewGame();
+      } else if (key === 'm' || key === 'M') {
+        handleMuteToggle();
+      } else if (key === 'Enter' && !overlayModal.classList.contains('hidden')) {
+        const btn = document.getElementById('modalActionBtn');
+        if (btn) btn.click();
+      }
+    });
+
+    // Mobile On-Screen D-Pad Buttons
+    document.querySelectorAll('.dpad-btn').forEach(btn => {
+      const dirName = btn.getAttribute('data-dir');
+      const trigger = (ev) => {
+        ev.preventDefault();
+        btn.classList.add('pressed');
+        if (DIRS[dirName]) queueDirection(DIRS[dirName]);
+      };
+      const release = () => btn.classList.remove('pressed');
+
+      btn.addEventListener('touchstart', trigger, { passive: false });
+      btn.addEventListener('touchend', release);
+      btn.addEventListener('mousedown', trigger);
+      btn.addEventListener('mouseup', release);
+      btn.addEventListener('mouseleave', release);
+    });
+
+    // Touch Swipe Gestures Directly on Canvas
+    let touchStartX = 0;
+    let touchStartY = 0;
+
+    canvas.addEventListener('touchstart', (e) => {
+      if (e.touches.length > 0) {
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: true });
+
+    canvas.addEventListener('touchmove', (e) => {
+      if (e.touches.length === 0) return;
+      e.preventDefault();
+      const dx = e.touches[0].clientX - touchStartX;
+      const dy = e.touches[0].clientY - touchStartY;
+      const threshold = 18;
+
+      if (Math.hypot(dx, dy) > threshold) {
+        if (Math.abs(dx) > Math.abs(dy)) {
+          queueDirection(dx > 0 ? DIRS.RIGHT : DIRS.LEFT);
+        } else {
+          queueDirection(dy > 0 ? DIRS.DOWN : DIRS.UP);
+        }
+        touchStartX = e.touches[0].clientX;
+        touchStartY = e.touches[0].clientY;
+      }
+    }, { passive: false });
+
+    // Top Control Buttons
+    leaderboardBtn.addEventListener('click', () => openLeaderboardModal());
+
+    pauseBtn.addEventListener('click', () => {
+      if (game.state === 'PLAYING' || game.state === 'PAUSED') togglePause();
+    });
+
+    restartBtn.addEventListener('click', () => startNewGame());
+
+    function handleMuteToggle() {
+      const isMuted = sfx.toggleMute();
+      soundOnIcon.classList.toggle('hidden', isMuted);
+      soundOffIcon.classList.toggle('hidden', !isMuted);
+    }
+    muteBtn.addEventListener('click', handleMuteToggle);
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      renderFrame();
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const layoutObserver = new ResizeObserver(() => {
+        resizeCanvas();
+        renderFrame();
+      });
+      layoutObserver.observe(gameHeader);
+      layoutObserver.observe(gameFooter);
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resizeCanvas();
+      loadLevel(0);
+      showModal('START');
+      requestAnimationFrame(gameLoop);
+    };
+  </script>
+</body>
+</html>

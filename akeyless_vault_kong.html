@@ -1,0 +1,2130 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>Akeyless Vault Kong — Retro Zero-Trust Donkey Kong Arcade</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --akey-teal: #04D8C1;
+      --akey-teal-dark: #029E8D;
+      --girder-red: #E11D48;
+      --arcade-gold: #FBD000;
+    }
+
+    * {
+      box-sizing: border-box;
+      user-select: none;
+      -webkit-user-select: none;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      width: 100%;
+      height: 100dvh;
+      max-height: 100vh;
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #05070E;
+      background-image:
+        radial-gradient(circle at 50% 10%, rgba(225, 29, 72, 0.14) 0%, transparent 55%),
+        linear-gradient(rgba(4, 216, 193, 0.035) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(4, 216, 193, 0.035) 1px, transparent 1px);
+      background-size: 100% 100%, 24px 24px, 24px 24px;
+      color: #FFFFFF;
+      font-family: 'Inter', sans-serif;
+    }
+
+    .font-arcade {
+      font-family: 'Press Start 2P', monospace;
+      letter-spacing: 0.04em;
+    }
+
+    .cabinet-panel {
+      background: linear-gradient(180deg, #151C2E 0%, #090D18 100%);
+      border: 2px solid #2A3654;
+      box-shadow:
+        0 0 0 2px #02040A,
+        0 10px 28px rgba(0, 0, 0, 0.7),
+        0 0 18px rgba(4, 216, 193, 0.14);
+    }
+
+    .canvas-shell {
+      position: relative;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      margin: 0 auto;
+      border-radius: 0.85rem;
+      padding: 4px;
+      background: linear-gradient(135deg, rgba(225, 29, 72, 0.65), rgba(4, 216, 193, 0.55), rgba(225, 29, 72, 0.65));
+      box-shadow:
+        0 0 24px rgba(4, 216, 193, 0.22),
+        0 12px 32px rgba(0, 0, 0, 0.8);
+    }
+
+    canvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+      background-color: #04060D;
+      border-radius: 0.65rem;
+      touch-action: none;
+    }
+
+    .arcade-btn {
+      background: linear-gradient(180deg, #24304D 0%, #12192B 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 3px 0 #020617;
+      transition: transform 0.08s ease, border-color 0.12s ease;
+    }
+
+    .arcade-btn:hover {
+      border-color: #04D8C1;
+    }
+
+    .arcade-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #020617;
+    }
+
+    .arcade-btn-primary {
+      background: linear-gradient(180deg, #04D8C1 0%, #029E8D 100%);
+      border: 2px solid #A7F3D0;
+      box-shadow: 0 4px 0 #064E3B, 0 0 18px rgba(4, 216, 193, 0.45);
+      color: #041318;
+    }
+
+    .arcade-btn-primary:hover {
+      filter: brightness(1.07);
+    }
+
+    .arcade-btn-primary:active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #064E3B;
+    }
+
+    .touch-controls {
+      display: none;
+    }
+    @media (pointer: coarse) {
+      .touch-controls {
+        display: flex;
+      }
+    }
+
+    .dpad-btn {
+      background: linear-gradient(180deg, #24304D 0%, #12192B 100%);
+      border: 2px solid #475569;
+      box-shadow: 0 3px 0 #020617;
+      touch-action: manipulation;
+    }
+    .dpad-btn:active, .dpad-btn.active {
+      transform: translateY(2px);
+      box-shadow: 0 1px 0 #020617;
+      background: #04D8C1;
+      color: #041318;
+      border-color: #FFFFFF;
+    }
+
+    .jump-btn {
+      background: linear-gradient(180deg, #E11D48 0%, #9F1239 100%);
+      border: 2px solid #FDA4AF;
+      box-shadow: 0 4px 0 #4C0519;
+      color: #FFFFFF;
+      touch-action: manipulation;
+    }
+    .jump-btn:active, .jump-btn.active {
+      transform: translateY(3px);
+      box-shadow: 0 1px 0 #4C0519;
+      filter: brightness(1.15);
+    }
+  </style>
+</head>
+<body class="py-1.5 px-2 sm:py-2 sm:px-3">
+
+  <!-- Top Donkey Kong Arcade Header & HUD -->
+  <header id="gameHeader" class="w-full max-w-[720px] shrink-0 flex flex-col gap-1">
+    <div class="flex items-center justify-between gap-2 px-0.5">
+      <div class="flex items-center gap-2 min-w-0">
+        <!-- Geometric Akeyless K Mark -->
+        <div class="w-7 h-7 sm:w-8 sm:h-8 shrink-0 rounded-md bg-[#04D8C1]/15 border-2 border-[#04D8C1] flex items-center justify-center">
+          <svg width="18" height="18" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+            <path d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+            <path d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+            <path d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+          </svg>
+        </div>
+        <div class="min-w-0">
+          <div class="font-arcade text-[10px] sm:text-xs text-white truncate">AKEYLESS <span class="text-[#04D8C1]">VAULT KONG</span></div>
+          <div id="stageSubtitle" class="text-[10px] sm:text-[11px] text-slate-300 font-semibold truncate">25m • Sloped Girder Tower</div>
+        </div>
+      </div>
+
+      <!-- Action Buttons -->
+      <div class="flex items-center gap-1.5 shrink-0">
+        <button id="leaderboardBtn" title="Top 10 Climbers (L)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-amber-300 flex items-center gap-1">
+          <span>★</span><span class="hidden sm:inline">TOP 10</span>
+        </button>
+        <button id="pauseBtn" title="Pause (P)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-cyan-200">
+          <span id="pauseLabel">PAUSE</span>
+        </button>
+        <button id="restartBtn" title="Restart (R)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-slate-200 hidden sm:inline-block">
+          RESET
+        </button>
+        <button id="muteBtn" title="Toggle Audio (M)" class="arcade-btn rounded-md px-2 py-1 font-arcade text-[9px] text-[#04D8C1]">
+          <span id="muteLabel">SFX:ON</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- Classic Donkey Kong 5-Column HUD -->
+    <div class="cabinet-panel rounded-lg px-2.5 py-1.5 grid grid-cols-5 gap-1 items-center text-center font-arcade">
+      <div>
+        <div class="text-[8px] text-rose-400 mb-0.5">1UP</div>
+        <div id="hudScore" class="text-[10px] sm:text-xs text-white">000000</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-amber-300 mb-0.5">HIGH SCORE</div>
+        <div id="hudHigh" class="text-[10px] sm:text-xs text-amber-300">015000</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-cyan-300 mb-0.5">BONUS</div>
+        <div id="hudBonus" class="text-[10px] sm:text-xs text-[#04D8C1]">5000</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-emerald-300 mb-0.5">HEIGHT</div>
+        <div id="hudLevel" class="text-[10px] sm:text-xs text-emerald-300">L=01 25m</div>
+      </div>
+      <div>
+        <div class="text-[8px] text-rose-300 mb-0.5">CLIMBERS</div>
+        <div id="hudLives" class="text-[10px] sm:text-xs text-[#04D8C1]">K x03</div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Main Donkey Kong Vertical Tower Viewport -->
+  <main id="gameMain" class="w-full flex-1 min-h-0 flex items-center justify-center overflow-hidden my-1">
+    <div id="canvasShell" class="canvas-shell">
+      <canvas id="gameCanvas"></canvas>
+
+      <!-- Modal Overlay -->
+      <div id="overlayModal" class="absolute inset-[4px] rounded-[0.65rem] bg-[#04060D]/92 backdrop-blur-sm flex flex-col items-center justify-center p-3 sm:p-5 text-center z-20 overflow-y-auto">
+        <div id="modalContent" class="w-full max-w-md flex flex-col items-center my-auto"></div>
+      </div>
+    </div>
+  </main>
+
+  <!-- Footer Controls & Touch Gamepad -->
+  <footer id="gameFooter" class="w-full max-w-[720px] shrink-0 flex flex-col items-center gap-1">
+    <!-- Mobile Touch Gamepad -->
+    <div class="touch-controls w-full justify-between items-center px-2 py-0.5">
+      <div class="grid grid-cols-3 gap-1 w-32">
+        <div></div>
+        <button id="btnUp" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Climb Up">▲</button>
+        <div></div>
+        <button id="btnLeft" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Run Left">◀</button>
+        <button id="btnDown" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Climb Down">▼</button>
+        <button id="btnRight" class="dpad-btn h-8 rounded font-arcade text-xs text-white flex items-center justify-center" aria-label="Run Right">▶</button>
+      </div>
+      <button id="btnJump" class="jump-btn px-5 h-12 rounded-xl font-arcade text-xs flex items-center justify-center" aria-label="Jump">
+        JUMP (SPACE)
+      </button>
+    </div>
+
+    <!-- Compact Legend & Keyboard Help -->
+    <div class="cabinet-panel rounded-lg px-3 py-1 w-full flex items-center justify-between gap-2 text-[10px] sm:text-[11px] text-slate-300">
+      <div class="flex items-center gap-3 flex-wrap">
+        <span><b class="text-amber-300">LEAP</b> Barrels +100 / +300</span>
+        <span><b class="text-[#04D8C1]">DFC™ HAMMER</b> Smash Threats</span>
+      </div>
+      <div class="hidden sm:flex items-center gap-1.5 font-arcade text-[8px] text-cyan-200 shrink-0">
+        <span class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded">ARROWS / WASD</span>
+        <span class="px-1.5 py-0.5 bg-slate-800 border border-slate-600 rounded">SPACE JUMP</span>
+      </div>
+    </div>
+  </footer>
+
+  <script>
+    /**
+     * AKEYLESS VAULT KONG (3-Level Classic Donkey Kong Arcade Clone)
+     * Coordinate Space: Virtual 448 x 512 classic arcade portrait resolution
+     *
+     * Authentic Donkey Kong Mechanics Included:
+     * 1. Sloped Girder Physics: Girder surface Y interpolates linearly from y1 to y2;
+     *    Malware Barrels roll downhill following girder slope, drop off open girder ends,
+     *    and randomly divert down intact or broken ladders toward Hero K!
+     * 2. Jump-Over Scoring: Leaping cleanly over 1 rolling barrel awards +100 pts, and
+     *    leaping over 2 barrels in a single jump awards +300 pts!
+     * 3. DFC™ Crypto-Hammer Power-Up: Pick up floating hammers to automatically swing overhead/in front
+     *    for 8 seconds—smashing barrels & fireballs (+300/+500 pts) while locking ladder climbing
+     *    (just like the original Donkey Kong arcade!).
+     * 4. Three Classic Stages:
+     *    - 25m (Sloped Girder Tower): Climb to the Zero-Trust Vault at the top past rolling Malware Barrels!
+     *    - 50m (DFC™ Conveyor Forge): Moving conveyor girders, alternating ladders & Zero-Day Fireballs!
+     *    - 75m (Zero-Trust Rivet Core): Walk across all 8 golden Security Rivets to collapse Malware Kong's platform!
+     */
+
+    // =========================================================================
+    // 1. 8-BIT DONKEY KONG ARCADE SYNTHESIZER & BGM
+    // =========================================================================
+    class DKChiptune {
+      constructor() {
+        this.ctx = null;
+        this.muted = false;
+        this.bgmTimer = null;
+        this.bgmStep = 0;
+        this.bgmPlaying = false;
+      }
+
+      init() {
+        try {
+          if (!this.ctx) {
+            const AudioCtx = window.AudioContext || window.webkitAudioContext;
+            if (AudioCtx) this.ctx = new AudioCtx();
+          }
+          if (this.ctx && this.ctx.state === 'suspended') {
+            this.ctx.resume();
+          }
+        } catch (e) {}
+      }
+
+      toggleMute() {
+        this.muted = !this.muted;
+        if (this.muted) this.stopBGM();
+        else if (this.bgmPlaying) this.startBGM();
+        return this.muted;
+      }
+
+      startBGM() {
+        this.bgmPlaying = true;
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+        if (this.muted) return;
+
+        // Classic Donkey Kong 25m walking bassline + hammer fanfare override
+        const dkWalkBass = [
+          130.81, 0, 155.56, 0, 174.61, 0, 155.56, 0,
+          130.81, 0, 155.56, 0, 196.00, 0, 174.61, 0
+        ];
+        const hammerNotes = [
+          523.25, 659.25, 783.99, 659.25, 587.33, 739.99, 880.00, 739.99
+        ];
+
+        this.bgmStep = 0;
+        this.bgmTimer = setInterval(() => {
+          if (this.muted || !this.bgmPlaying || !this.ctx) return;
+          if (typeof game !== 'undefined' && game.state !== 'PLAYING') return;
+
+          if (typeof game !== 'undefined' && game.player && game.player.hammerTimer > 0) {
+            const hNote = hammerNotes[this.bgmStep % hammerNotes.length];
+            this.tone(hNote, hNote * 1.03, 0.09, 'square', 0.045);
+          } else {
+            const freq = dkWalkBass[this.bgmStep % dkWalkBass.length];
+            if (freq > 0) this.tone(freq, freq * 0.96, 0.12, 'triangle', 0.055);
+          }
+          this.bgmStep++;
+        }, 160);
+      }
+
+      stopBGM() {
+        if (this.bgmTimer) {
+          clearInterval(this.bgmTimer);
+          this.bgmTimer = null;
+        }
+      }
+
+      tone(f1, f2, dur, type = 'square', vol = 0.08, delay = 0) {
+        if (this.muted || !this.ctx) return;
+        try {
+          const now = this.ctx.currentTime + delay;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(f1, now);
+          if (f2 !== f1) osc.frequency.exponentialRampToValueAtTime(Math.max(20, f2), now + dur);
+          gain.gain.setValueAtTime(vol, now);
+          gain.gain.exponentialRampToValueAtTime(0.001, now + dur);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(now);
+          osc.stop(now + dur + 0.01);
+        } catch (e) {}
+      }
+
+      jump() {
+        this.tone(240, 560, 0.18, 'square', 0.09);
+      }
+
+      jumpScore() {
+        this.tone(660, 880, 0.08, 'square', 0.1, 0);
+        this.tone(880, 1175, 0.12, 'square', 0.1, 0.07);
+      }
+
+      smashBarrel() {
+        this.tone(320, 95, 0.14, 'sawtooth', 0.14, 0);
+        this.tone(540, 1080, 0.12, 'square', 0.1, 0.06);
+      }
+
+      popRivet() {
+        this.tone(523.25, 783.99, 0.09, 'triangle', 0.12, 0);
+        this.tone(1046.5, 1318.5, 0.11, 'square', 0.1, 0.06);
+      }
+
+      bonusItem() {
+        const notes = [587.33, 783.99, 987.77, 1318.51];
+        notes.forEach((n, i) => this.tone(n, n, 0.08, 'square', 0.1, i * 0.055));
+      }
+
+      playerDie() {
+        const notes = [440, 392, 349.23, 311.13, 261.63, 196];
+        notes.forEach((n, i) => this.tone(n, n * 0.88, 0.11, 'sawtooth', 0.12, i * 0.08));
+      }
+
+      stageClear() {
+        const melody = [392, 523.25, 659.25, 783.99, 659.25, 1046.5];
+        const times = [0, 0.11, 0.22, 0.34, 0.48, 0.62];
+        melody.forEach((n, i) => this.tone(n, n, i === 5 ? 0.38 : 0.11, 'square', 0.12, times[i]));
+      }
+    }
+
+    const sfx = new DKChiptune();
+
+    // =========================================================================
+    // 2. VIRTUAL ARCADE DIMENSIONS & 3 CLASSIC DONKEY KONG LEVELS
+    // =========================================================================
+    const VW = 448;
+    const VH = 512;
+    const GRAVITY = 760;
+    const JUMP_VY = -255;
+    const PLAYER_SPEED = 112;
+    const CLIMB_SPEED = 78;
+
+    const STAGES = [
+      // STAGE 1: 25m — SLOPED GIRDER TOWER (Classic Barrel Stage)
+      {
+        id: 1,
+        heightLabel: "25m",
+        name: "Sloped Girder Tower",
+        mode: "REACH_VAULT", // Climb to the Zero-Trust Vault at the top
+        barrelInterval: 2.55,
+        maxFireballs: 2,
+        story: "Climb the sloped server girders, leap over Malware Barrels (+100), and reach the Zero-Trust Vault!",
+        kongPos: { x: 76, y: 124 },
+        vaultPos: { x: 204, y: 68 },
+        drumPos: { x: 42, y: 468 },
+        playerStart: { x: 54, y: 468 },
+        // Each girder has x1, x2, y1 (left top surface), y2 (right top surface), conveyor (0 = static)
+        girders: [
+          // Floor 0 (Bottom - slopes gently up to the right)
+          { x1: 16,  x2: 432, y1: 472, y2: 458, conveyor: 0 },
+          // Floor 1 (Slopes down to the left)
+          { x1: 16,  x2: 396, y1: 388, y2: 404, conveyor: 0 },
+          // Floor 2 (Slopes down to the right)
+          { x1: 52,  x2: 432, y1: 332, y2: 316, conveyor: 0 },
+          // Floor 3 (Slopes down to the left)
+          { x1: 16,  x2: 396, y1: 244, y2: 260, conveyor: 0 },
+          // Floor 4 (Slopes down to the right)
+          { x1: 52,  x2: 432, y1: 188, y2: 172, conveyor: 0 },
+          // Floor 5 (Kong's upper girder - flat under Kong, slopes slightly right)
+          { x1: 16,  x2: 396, y1: 124, y2: 132, conveyor: 0 },
+          // Top Zero-Trust Vault Platform
+          { x1: 156, x2: 268, y1: 68,  y2: 68,  conveyor: 0 }
+        ],
+        // Ladders: broken: true means barrels can drop down it, but Hero K cannot climb across the gap!
+        ladders: [
+          { x: 368, yTop: 402, yBot: 460, broken: false },
+          { x: 184, yTop: 395, yBot: 466, broken: true  },
+          { x: 84,  yTop: 330, yBot: 391, broken: false },
+          { x: 240, yTop: 324, yBot: 397, broken: false },
+          { x: 368, yTop: 258, yBot: 319, broken: false },
+          { x: 156, yTop: 250, yBot: 327, broken: true  },
+          { x: 84,  yTop: 186, yBot: 247, broken: false },
+          { x: 268, yTop: 179, yBot: 254, broken: false },
+          { x: 368, yTop: 131, yBot: 175, broken: false },
+          { x: 244, yTop: 68,  yBot: 128, broken: false }
+        ],
+        hammers: [
+          { x: 64,  y: 356 },
+          { x: 354, y: 214 }
+        ],
+        secrets: [
+          { x: 34,  y: 374, label: 'SSH KEY', points: 300, color: '#10B981' },
+          { x: 406, y: 158, label: 'TLS CERT', points: 500, color: '#38BDF8' }
+        ],
+        rivets: []
+      },
+
+      // STAGE 2: 50m — DFC™ CONVEYOR FORGE (Factory Conveyor & Fireball Stage)
+      {
+        id: 2,
+        heightLabel: "50m",
+        name: "DFC™ Conveyor Forge",
+        mode: "REACH_VAULT",
+        barrelInterval: 2.9,
+        maxFireballs: 4,
+        story: "Navigate motorized DFC™ conveyor belts and Zero-Day Fireballs to reach the upper Vault!",
+        kongPos: { x: 80, y: 136 },
+        vaultPos: { x: 204, y: 72 },
+        drumPos: { x: 224, y: 316 },
+        playerStart: { x: 52, y: 468 },
+        girders: [
+          // Bottom solid floor
+          { x1: 16,  x2: 432, y1: 468, y2: 468, conveyor: 0 },
+          // Tier 1: Dual split conveyor belts pushing toward center
+          { x1: 16,  x2: 204, y1: 392, y2: 392, conveyor: 34 },
+          { x1: 244, x2: 432, y1: 392, y2: 392, conveyor: -34 },
+          // Tier 2: Central Entropy Furnace Deck
+          { x1: 44,  x2: 404, y1: 316, y2: 316, conveyor: 0 },
+          // Tier 3: Dual split conveyor belts pushing outward
+          { x1: 16,  x2: 204, y1: 240, y2: 240, conveyor: -38 },
+          { x1: 244, x2: 432, y1: 240, y2: 240, conveyor: 38 },
+          // Tier 4: Kong's upper catwalk
+          { x1: 16,  x2: 432, y1: 136, y2: 136, conveyor: 0 },
+          // Top Vault Platform
+          { x1: 156, x2: 268, y1: 72,  y2: 72,  conveyor: 0 }
+        ],
+        ladders: [
+          { x: 44,  yTop: 392, yBot: 468, broken: false },
+          { x: 404, yTop: 392, yBot: 468, broken: false },
+          { x: 148, yTop: 316, yBot: 392, broken: false },
+          { x: 300, yTop: 316, yBot: 392, broken: false },
+          { x: 76,  yTop: 240, yBot: 316, broken: false },
+          { x: 372, yTop: 240, yBot: 316, broken: false },
+          { x: 44,  yTop: 136, yBot: 240, broken: false },
+          { x: 224, yTop: 136, yBot: 240, broken: true  },
+          { x: 404, yTop: 136, yBot: 240, broken: false },
+          { x: 244, yTop: 72,  yBot: 136, broken: false }
+        ],
+        hammers: [
+          { x: 224, y: 428 },
+          { x: 224, y: 202 }
+        ],
+        secrets: [
+          { x: 184, y: 376, label: 'API TOKEN', points: 500, color: '#A855F7' },
+          { x: 412, y: 224, label: 'DYNAMIC SECRET', points: 800, color: '#FBD000' }
+        ],
+        rivets: []
+      },
+
+      // STAGE 3: 75m — ZERO-TRUST RIVET CORE (Classic Donkey Kong 8-Rivet Finale!)
+      {
+        id: 3,
+        heightLabel: "75m",
+        name: "Zero-Trust Rivet Core",
+        mode: "PULL_RIVETS", // Pull all 8 Golden Security Rivets to collapse Kong's tower!
+        barrelInterval: 99,
+        maxFireballs: 4,
+        story: "Walk over all 8 Golden Security Rivets to unbolt Malware Kong's platform and seal the Vault!",
+        kongPos: { x: 224, y: 144 },
+        vaultPos: { x: 224, y: 78 },
+        drumPos: null,
+        playerStart: { x: 52, y: 468 },
+        girders: [
+          // Bottom full girder
+          { x1: 16,  x2: 432, y1: 468, y2: 468, conveyor: 0 },
+          // Tier 1 (Left, Center, Right segments separated by rivet gaps)
+          { x1: 28,  x2: 112, y1: 388, y2: 388, conveyor: 0 },
+          { x1: 136, x2: 312, y1: 388, y2: 388, conveyor: 0 },
+          { x1: 336, x2: 420, y1: 388, y2: 388, conveyor: 0 },
+          // Tier 2
+          { x1: 40,  x2: 112, y1: 308, y2: 308, conveyor: 0 },
+          { x1: 136, x2: 312, y1: 308, y2: 308, conveyor: 0 },
+          { x1: 336, x2: 408, y1: 308, y2: 308, conveyor: 0 },
+          // Tier 3
+          { x1: 52,  x2: 112, y1: 228, y2: 228, conveyor: 0 },
+          { x1: 136, x2: 312, y1: 228, y2: 228, conveyor: 0 },
+          { x1: 336, x2: 396, y1: 228, y2: 228, conveyor: 0 },
+          // Tier 4 (Kong's central bolted girder)
+          { x1: 64,  x2: 112, y1: 144, y2: 144, conveyor: 0 },
+          { x1: 136, x2: 312, y1: 144, y2: 144, conveyor: 0 },
+          { x1: 336, x2: 384, y1: 144, y2: 144, conveyor: 0 }
+        ],
+        ladders: [
+          { x: 48,  yTop: 388, yBot: 468, broken: false },
+          { x: 224, yTop: 388, yBot: 468, broken: false },
+          { x: 400, yTop: 388, yBot: 468, broken: false },
+          { x: 64,  yTop: 308, yBot: 388, broken: false },
+          { x: 164, yTop: 308, yBot: 388, broken: false },
+          { x: 284, yTop: 308, yBot: 388, broken: false },
+          { x: 384, yTop: 308, yBot: 388, broken: false },
+          { x: 76,  yTop: 228, yBot: 308, broken: false },
+          { x: 224, yTop: 228, yBot: 308, broken: false },
+          { x: 372, yTop: 228, yBot: 308, broken: false },
+          { x: 88,  yTop: 144, yBot: 228, broken: false },
+          { x: 360, yTop: 144, yBot: 228, broken: false }
+        ],
+        hammers: [
+          { x: 224, y: 348 },
+          { x: 88,  y: 192 }
+        ],
+        secrets: [
+          { x: 224, y: 212, label: 'ROOT CERT', points: 800, color: '#FBD000' }
+        ],
+        // 8 Golden Security Rivets bridging the gaps at x = 124 and x = 324 across all 4 tiers!
+        rivets: [
+          { x: 124, y: 388 }, { x: 324, y: 388 },
+          { x: 124, y: 308 }, { x: 324, y: 308 },
+          { x: 124, y: 228 }, { x: 324, y: 228 },
+          { x: 124, y: 144 }, { x: 324, y: 144 }
+        ]
+      }
+    ];
+
+    // =========================================================================
+    // 3. TOP 10 VAULT CLIMBERS LEADERBOARD
+    // =========================================================================
+    const DEFAULT_LEADERBOARD = [
+      { id: 'k1', name: 'Shai Konforti', score: 15000, stage: '75m' },
+      { id: 'k2', name: 'Oded Hareven', score: 13200, stage: '75m' },
+      { id: 'k3', name: 'Refael Angel', score: 11450, stage: '75m' },
+      { id: 'k4', name: 'Zero-Trust Climber', score: 9800, stage: '75m' },
+      { id: 'k5', name: 'DFC Hammer Hero', score: 8200, stage: '50m' },
+      { id: 'k6', name: 'Barrel Jumper K', score: 6900, stage: '50m' },
+      { id: 'k7', name: 'Rivet Unbolter', score: 5400, stage: '50m' },
+      { id: 'k8', name: 'KubeSec Cadet', score: 4100, stage: '25m' },
+      { id: 'k9', name: 'Dynamic Token Pro', score: 2800, stage: '25m' },
+      { id: 'k10', name: 'IAM Rookie', score: 1500, stage: '25m' }
+    ];
+
+    let leaderboard = DEFAULT_LEADERBOARD.map(e => ({ ...e }));
+    let highScore = leaderboard[0].score;
+    let lastSavedId = null;
+
+    function escapeHTML(str) {
+      return String(str).replace(/[&<>"']/g, ch => ({
+        '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+      }[ch]));
+    }
+
+    function qualifiesForTop10(score) {
+      if (score <= 0) return false;
+      if (leaderboard.length < 10) return true;
+      return score > leaderboard[leaderboard.length - 1].score;
+    }
+
+    function submitScore(fullName, score, heightLabel) {
+      const clean = (fullName || '').trim().slice(0, 26) || 'Climber K';
+      const id = `kong-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
+      leaderboard.push({ id, name: clean, score: Math.floor(score), stage: heightLabel });
+      leaderboard.sort((a, b) => b.score - a.score);
+      leaderboard = leaderboard.slice(0, 10);
+      lastSavedId = id;
+      if (leaderboard[0].score > highScore) highScore = leaderboard[0].score;
+      updateHUD();
+      return leaderboard.findIndex(e => e.id === id) + 1;
+    }
+
+    function renderLeaderboardHTML(highlightId = null, maxH = 'max-h-36') {
+      const rows = leaderboard.map((entry, idx) => {
+        const rank = idx + 1;
+        const isYou = highlightId && entry.id === highlightId;
+        const badge = rank === 1 ? '🥇' : rank === 2 ? '🥈' : rank === 3 ? '🥉' : `#${rank}`;
+        return `
+          <div class="flex items-center justify-between px-2.5 py-1 rounded text-[11px] ${
+            isYou ? 'bg-[#04D8C1]/25 border border-[#04D8C1] text-white' : 'bg-slate-900/80 border border-slate-800 text-slate-200'
+          }">
+            <div class="flex items-center gap-2 min-w-0 pr-2">
+              <span class="font-arcade text-[9px] w-6 shrink-0">${badge}</span>
+              <span class="font-bold truncate ${isYou ? 'text-[#38F6E0]' : ''}">${escapeHTML(entry.name)}</span>
+            </div>
+            <div class="flex items-center gap-2 shrink-0 font-arcade text-[9px]">
+              <span class="text-slate-400">${escapeHTML(entry.stage)}</span>
+              <span class="text-amber-300">${String(entry.score).padStart(6, '0')}</span>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      return `
+        <div class="w-full text-left mb-3">
+          <div class="flex justify-between font-arcade text-[8px] text-slate-400 px-1 mb-1">
+            <span>TOP 10 VAULT CLIMBERS</span>
+            <span>SCORE</span>
+          </div>
+          <div class="flex flex-col gap-1 ${maxH} overflow-y-auto pr-0.5">${rows}</div>
+        </div>
+      `;
+    }
+
+    // =========================================================================
+    // 4. DOM REFERENCES & GAME STATE
+    // =========================================================================
+    const gameHeader = document.getElementById('gameHeader');
+    const gameFooter = document.getElementById('gameFooter');
+    const canvasShell = document.getElementById('canvasShell');
+    const canvas = document.getElementById('gameCanvas');
+    const ctx = canvas.getContext('2d');
+
+    const stageSubtitle = document.getElementById('stageSubtitle');
+    const hudScore = document.getElementById('hudScore');
+    const hudHigh = document.getElementById('hudHigh');
+    const hudBonus = document.getElementById('hudBonus');
+    const hudLevel = document.getElementById('hudLevel');
+    const hudLives = document.getElementById('hudLives');
+    const overlayModal = document.getElementById('overlayModal');
+    const modalContent = document.getElementById('modalContent');
+    const leaderboardBtn = document.getElementById('leaderboardBtn');
+    const pauseBtn = document.getElementById('pauseBtn');
+    const pauseLabel = document.getElementById('pauseLabel');
+    const restartBtn = document.getElementById('restartBtn');
+    const muteBtn = document.getElementById('muteBtn');
+    const muteLabel = document.getElementById('muteLabel');
+
+    const game = {
+      state: 'START', // START, HOW_HIGH, PLAYING, PAUSED, LEADERBOARD, DYING, STAGE_CLEAR, GAME_OVER, VICTORY
+      prevState: null,
+      stageIndex: 0,
+      score: 0,
+      lives: 3,
+      bonusPoints: 5000,
+      bonusTimer: 0,
+      howHighTimer: 0,
+      deathTimer: 0,
+      clearTimer: 0,
+      globalTime: 0,
+      kongThrowTimer: 0,
+      kongPose: 'IDLE', // IDLE, GRAB, THROW, BEAT_CHEST
+      kongFallY: 0,
+      player: null,
+      barrels: [],
+      fireballs: [],
+      hammers: [],
+      secrets: [],
+      rivets: [],
+      popups: [],
+      particles: []
+    };
+
+    const input = {
+      left: false,
+      right: false,
+      up: false,
+      down: false,
+      jumpPressed: false
+    };
+
+    // =========================================================================
+    // 5. STAGE INITIALIZATION & GIRDER GEOMETRY HELPERS
+    // =========================================================================
+    function buildStage(stageIdx) {
+      game.stageIndex = stageIdx;
+      const st = STAGES[stageIdx];
+      game.bonusPoints = 5000;
+      game.bonusTimer = 0;
+      game.kongThrowTimer = 0.8;
+      game.kongPose = 'IDLE';
+      game.kongFallY = 0;
+      game.barrels = [];
+      game.fireballs = [];
+      game.popups = [];
+      game.particles = [];
+
+      game.hammers = st.hammers.map(h => ({ x: h.x, y: h.y, taken: false }));
+      game.secrets = st.secrets.map(s => ({ ...s, taken: false }));
+      game.rivets = st.rivets.map(r => ({ x: r.x, y: r.y, pulled: false }));
+
+      // Pre-spawn initial Zero-Day Fireballs on 50m and 75m stages
+      if (st.id === 2) {
+        game.fireballs.push(createFireball(320, 316, -1));
+        game.fireballs.push(createFireball(120, 240, 1));
+      } else if (st.id === 3) {
+        game.fireballs.push(createFireball(160, 388, 1));
+        game.fireballs.push(createFireball(280, 308, -1));
+        game.fireballs.push(createFireball(180, 228, 1));
+      }
+
+      resetPlayer();
+      updateHUD();
+      sfx.startBGM();
+    }
+
+    function resetPlayer() {
+      const st = STAGES[game.stageIndex];
+      game.player = {
+        x: st.playerStart.x,
+        y: st.playerStart.y,
+        vx: 0,
+        vy: 0,
+        facing: 1,
+        onGround: true,
+        climbing: false,
+        activeLadder: null,
+        hammerTimer: 0,
+        hammerSwingPhase: 0,
+        walkPhase: 0,
+        jumpScoredIds: new Set()
+      };
+    }
+
+    function createFireball(x, y, dir = 1) {
+      return {
+        x,
+        y,
+        vx: dir * 48,
+        vy: 0,
+        climbing: false,
+        climbDir: 0,
+        targetLadder: null,
+        aiTimer: 0.6 + Math.random() * 0.8,
+        jumpScored: false
+      };
+    }
+
+    function getGirderSurfaceY(girder, x) {
+      const span = girder.x2 - girder.x1;
+      if (span <= 0) return girder.y1;
+      const t = Math.max(0, Math.min(1, (x - girder.x1) / span));
+      return girder.y1 + (girder.y2 - girder.y1) * t;
+    }
+
+    // Finds the girder surface directly supporting entity feet at (x, y)
+    function findSupportingGirder(x, prevY, currY, tol = 7) {
+      const st = STAGES[game.stageIndex];
+      let best = null;
+      let bestSurfY = Infinity;
+
+      for (const g of st.girders) {
+        if (x >= g.x1 - 3 && x <= g.x2 + 3) {
+          const surfY = getGirderSurfaceY(g, x);
+          if (prevY <= surfY + tol && currY >= surfY - 3 && surfY < bestSurfY) {
+            bestSurfY = surfY;
+            best = g;
+          }
+        }
+      }
+      return best ? { girder: best, surfY: bestSurfY } : null;
+    }
+
+    function findClimbableLadder(x, y, dirY) {
+      const st = STAGES[game.stageIndex];
+      for (const lad of st.ladders) {
+        if (lad.broken) continue; // Hero K cannot climb broken ladders (classic DK rule!)
+        if (Math.abs(x - lad.x) <= 9) {
+          if (dirY < 0 && y > lad.yTop + 1 && y <= lad.yBot + 6) return lad;
+          if (dirY > 0 && y >= lad.yTop - 6 && y < lad.yBot - 1) return lad;
+        }
+      }
+      return null;
+    }
+
+    // =========================================================================
+    // 6. HUD & RETRO MODALS
+    // =========================================================================
+    function renderLogoMarkSVG(size = 24) {
+      return `
+        <svg width="${size}" height="${size}" viewBox="0 0 100 100" fill="none" xmlns="http://www.w3.org/2000/svg">
+          <path d="M12 6 H44 C48 6 50 10 47 13 L13 47 C10 50 6 48 6 44 V12 C6 8.7 8.7 6 12 6 Z" fill="#04D8C1"/>
+          <path d="M6 56 C6 52 10 50 13 53 L47 87 C50 90 48 94 44 94 H12 C8.7 94 6 91.3 6 88 V56 Z" fill="#04D8C1"/>
+          <path d="M88 6 C91.3 6 94 8.7 94 12 V88 C94 91.3 91.3 94 88 94 H65 C62 94 60 92.8 58 90.8 L22.5 55.3 C19.6 52.4 19.6 47.6 22.5 44.7 L58 9.2 C60 7.2 62 6 65 6 H88 Z" fill="#04D8C1"/>
+        </svg>
+      `;
+    }
+
+    function updateHUD() {
+      const st = STAGES[game.stageIndex];
+      stageSubtitle.textContent = `${st.heightLabel} • ${st.name}`;
+      hudScore.textContent = String(game.score).padStart(6, '0');
+      if (game.score > highScore) highScore = game.score;
+      hudHigh.textContent = String(highScore).padStart(6, '0');
+      hudBonus.textContent = String(Math.max(0, game.bonusPoints)).padStart(4, '0');
+      hudLevel.textContent = `L=0${st.id} ${st.heightLabel}`;
+      hudLives.textContent = `K x${String(Math.max(0, game.lives)).padStart(2, '0')}`;
+    }
+
+    function hideModal() {
+      overlayModal.classList.add('hidden');
+    }
+
+    function renderEndScreen({ isVictory, hasSaved = false, savedRank = 0 }) {
+      const st = STAGES[game.stageIndex];
+      const canSave = !hasSaved && qualifiesForTop10(game.score);
+
+      const banner = isVictory
+        ? `
+          <div class="mb-1">${renderLogoMarkSVG(30)}</div>
+          <div class="font-arcade text-[9px] text-[#04D8C1] mb-1">MALWARE KONG DEFEATED!</div>
+          <h2 class="font-arcade text-sm sm:text-base text-amber-300 mb-1.5">ZERO-TRUST VAULT SAVED!</h2>
+        `
+        : `
+          <div class="font-arcade text-[9px] text-rose-400 mb-1">TOWER BREACHED</div>
+          <h2 class="font-arcade text-sm sm:text-base text-white mb-1.5">GAME OVER</h2>
+        `;
+
+      const formHTML = canSave
+        ? `
+          <form id="kongScoreForm" class="w-full bg-[#04D8C1]/15 border-2 border-[#04D8C1] rounded-lg p-2.5 mb-2.5 text-left">
+            <label for="kongFullNameInput" class="block font-arcade text-[8px] text-[#38F6E0] mb-1.5">
+              TOP 10 RECORD! ENTER YOUR FULL NAME:
+            </label>
+            <div class="flex gap-1.5">
+              <input
+                id="kongFullNameInput"
+                type="text"
+                maxlength="26"
+                required
+                placeholder="Your Full Name"
+                autocomplete="name"
+                class="flex-1 min-w-0 bg-slate-950 border border-cyan-400/60 focus:border-[#04D8C1] focus:outline-none rounded px-2.5 py-1.5 text-xs text-white"
+              />
+              <button type="submit" class="arcade-btn-primary px-3 py-1.5 rounded font-arcade text-[9px] shrink-0">SAVE</button>
+            </div>
+          </form>
+        `
+        : hasSaved
+        ? `<div class="w-full bg-emerald-500/20 border border-emerald-400 rounded px-2.5 py-1.5 mb-2.5 font-arcade text-[9px] text-emerald-300">SAVED AT RANK #${savedRank}!</div>`
+        : '';
+
+      modalContent.innerHTML = `
+        ${banner}
+        <div class="w-full bg-slate-900 border border-slate-700 rounded-lg px-3 py-1.5 mb-2.5 font-arcade text-[10px] flex justify-around">
+          <div><span class="text-slate-400 block text-[8px]">FINAL SCORE</span><span class="text-amber-300">${String(game.score).padStart(6, '0')}</span></div>
+          <div><span class="text-slate-400 block text-[8px]">HEIGHT</span><span class="text-cyan-300">${st.heightLabel}</span></div>
+        </div>
+        ${formHTML}
+        ${renderLeaderboardHTML(hasSaved ? lastSavedId : null, 'max-h-32')}
+        <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px] sm:text-xs">
+          ${isVictory ? 'CLIMB AGAIN (25m)' : 'TRY AGAIN (25m)'}
+        </button>
+      `;
+
+      const form = document.getElementById('kongScoreForm');
+      if (form) {
+        const inp = document.getElementById('kongFullNameInput');
+        if (inp) setTimeout(() => inp.focus(), 40);
+        form.addEventListener('submit', (e) => {
+          e.preventDefault();
+          const rank = submitScore(inp.value, game.score, st.heightLabel);
+          renderEndScreen({ isVictory, hasSaved: true, savedRank: rank });
+        });
+      }
+
+      document.getElementById('modalPrimaryBtn').onclick = () => startFreshRun();
+    }
+
+    function showModal(type) {
+      overlayModal.classList.remove('hidden');
+      const st = STAGES[game.stageIndex];
+
+      if (type === 'START') {
+        modalContent.innerHTML = `
+          <div class="flex items-center justify-center gap-2 mb-1">
+            ${renderLogoMarkSVG(28)}
+            <span class="font-arcade text-xs sm:text-sm text-white">AKEYLESS <span class="text-[#04D8C1]">VAULT KONG</span></span>
+          </div>
+          <div class="font-arcade text-[8px] text-rose-400 mb-2">3-STAGE CLASSIC ARCADE CLIMBER</div>
+          <p class="text-xs text-slate-300 leading-relaxed mb-2.5">
+            Climb sloped girders, leap over <b class="text-amber-300">Malware Barrels</b> (+100/+300), wield the <b class="text-[#04D8C1]">DFC™ Crypto-Hammer</b>, and pull all 8 Rivets on 75m!
+          </p>
+          ${renderLeaderboardHTML(lastSavedId, 'max-h-32')}
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px] sm:text-xs">
+            HOW HIGH CAN YOU GET? (START)
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => startFreshRun();
+      } else if (type === 'LEADERBOARD') {
+        modalContent.innerHTML = `
+          <div class="flex items-center justify-center gap-2 mb-1.5">
+            ${renderLogoMarkSVG(24)}
+            <h2 class="font-arcade text-xs text-amber-300">TOP 10 VAULT CLIMBERS</h2>
+          </div>
+          ${renderLeaderboardHTML(lastSavedId, 'max-h-48')}
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px]">
+            ${game.prevState === 'PLAYING' ? 'RESUME CLIMB' : 'CLOSE'}
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => closeLeaderboard();
+      } else if (type === 'PAUSED') {
+        modalContent.innerHTML = `
+          <div class="mb-2">${renderLogoMarkSVG(30)}</div>
+          <h2 class="font-arcade text-sm text-white mb-2">GAME PAUSED</h2>
+          <p class="text-xs text-slate-300 mb-4">Press P or Resume to continue climbing.</p>
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px]">
+            RESUME
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => togglePause();
+      } else if (type === 'STAGE_CLEAR') {
+        const nextSt = STAGES[game.stageIndex + 1];
+        modalContent.innerHTML = `
+          <div class="mb-1.5">${renderLogoMarkSVG(28)}</div>
+          <div class="font-arcade text-[9px] text-emerald-400 mb-1">${st.heightLabel} CLEARED!</div>
+          <h2 class="font-arcade text-xs sm:text-sm text-white mb-1.5">STAGE ${st.id} COMPLETE</h2>
+          <p class="text-xs text-slate-300 mb-3">${nextSt.story}</p>
+          <div class="font-arcade text-[10px] text-amber-300 bg-slate-900 border border-slate-700 rounded px-3 py-1.5 mb-3">
+            SCORE: ${String(game.score).padStart(6, '0')}
+          </div>
+          <button id="modalPrimaryBtn" class="arcade-btn-primary w-full py-2.5 px-4 rounded-lg font-arcade text-[10px]">
+            NEXT: ${nextSt.heightLabel} (${nextSt.name.toUpperCase()})
+          </button>
+        `;
+        document.getElementById('modalPrimaryBtn').onclick = () => {
+          hideModal();
+          buildStage(game.stageIndex + 1);
+          game.state = 'HOW_HIGH';
+          game.howHighTimer = 1.4;
+        };
+      } else if (type === 'GAME_OVER') {
+        renderEndScreen({ isVictory: false });
+      } else if (type === 'VICTORY') {
+        renderEndScreen({ isVictory: true });
+      }
+    }
+
+    function openLeaderboard() {
+      if (game.state === 'LEADERBOARD') {
+        closeLeaderboard();
+        return;
+      }
+      game.prevState = game.state;
+      game.state = 'LEADERBOARD';
+      showModal('LEADERBOARD');
+    }
+
+    function closeLeaderboard() {
+      const prev = game.prevState || 'START';
+      game.prevState = null;
+      if (prev === 'PLAYING') {
+        hideModal();
+        game.state = 'PLAYING';
+      } else {
+        game.state = prev;
+        showModal(prev);
+      }
+    }
+
+    function startFreshRun() {
+      sfx.init();
+      hideModal();
+      game.score = 0;
+      game.lives = 3;
+      pauseLabel.textContent = 'PAUSE';
+      buildStage(0);
+      game.state = 'HOW_HIGH';
+      game.howHighTimer = 1.4;
+    }
+
+    function togglePause() {
+      if (game.state === 'PLAYING') {
+        game.state = 'PAUSED';
+        pauseLabel.textContent = 'RESUME';
+        showModal('PAUSED');
+      } else if (game.state === 'PAUSED') {
+        hideModal();
+        pauseLabel.textContent = 'PAUSE';
+        game.state = 'PLAYING';
+      }
+    }
+
+    // =========================================================================
+    // 7. POPUPS, PARTICLES & ENTITY UPDATES
+    // =========================================================================
+    function addPopup(x, y, text, color = '#04D8C1') {
+      game.popups.push({ x, y, text, color, life: 0.95 });
+    }
+
+    function spawnParticles(x, y, color, count = 12) {
+      for (let i = 0; i < count; i++) {
+        const ang = (Math.PI * 2 * i) / count + (Math.random() - 0.5) * 0.4;
+        const spd = 40 + Math.random() * 90;
+        game.particles.push({
+          x,
+          y,
+          vx: Math.cos(ang) * spd,
+          vy: Math.sin(ang) * spd - 35,
+          color,
+          life: 0.45 + Math.random() * 0.2
+        });
+      }
+    }
+
+    function triggerDeath() {
+      if (game.state === 'DYING') return;
+      sfx.stopBGM();
+      sfx.playerDie();
+      game.state = 'DYING';
+      game.deathTimer = 1.25;
+      spawnParticles(game.player.x, game.player.y - 12, '#04D8C1', 20);
+    }
+
+    function completeCurrentStage() {
+      const st = STAGES[game.stageIndex];
+      game.score += Math.max(0, game.bonusPoints);
+      updateHUD();
+      sfx.stopBGM();
+      sfx.stageClear();
+
+      if (st.mode === 'PULL_RIVETS') {
+        // Trigger Kong collapse animation on 75m!
+        game.state = 'KONG_FALL';
+        game.clearTimer = 1.6;
+        game.kongFallY = 0;
+      } else if (game.stageIndex + 1 < STAGES.length) {
+        game.state = 'STAGE_CLEAR';
+        showModal('STAGE_CLEAR');
+      } else {
+        game.state = 'VICTORY';
+        showModal('VICTORY');
+      }
+    }
+
+    function updatePlayer(dt) {
+      const p = game.player;
+      const st = STAGES[game.stageIndex];
+
+      // Update DFC™ Crypto-Hammer timer (classic DK rule: cannot climb ladders or jump while swinging hammer!)
+      if (p.hammerTimer > 0) {
+        p.hammerTimer = Math.max(0, p.hammerTimer - dt);
+        p.hammerSwingPhase += dt * 15;
+      }
+
+      // 1. Ladder Climbing Mode
+      if (p.climbing && p.activeLadder) {
+        const lad = p.activeLadder;
+        p.x += (lad.x - p.x) * Math.min(1, dt * 20);
+        p.vx = 0;
+        p.vy = 0;
+
+        if (input.up) {
+          p.y -= CLIMB_SPEED * dt;
+          p.walkPhase += dt * 14;
+          if (p.y <= lad.yTop) {
+            p.y = lad.yTop;
+            p.climbing = false;
+            p.activeLadder = null;
+            p.onGround = true;
+          }
+        } else if (input.down) {
+          p.y += CLIMB_SPEED * dt;
+          p.walkPhase += dt * 14;
+          if (p.y >= lad.yBot) {
+            p.y = lad.yBot;
+            p.climbing = false;
+            p.activeLadder = null;
+            p.onGround = true;
+          }
+        }
+      } else {
+        // 2. Ground & Air Movement
+        if (p.onGround && p.hammerTimer <= 0 && (input.up || input.down)) {
+          const dirY = input.up ? -1 : 1;
+          const lad = findClimbableLadder(p.x, p.y, dirY);
+          if (lad) {
+            p.climbing = true;
+            p.activeLadder = lad;
+            p.onGround = false;
+            p.vx = 0;
+            p.vy = 0;
+            return;
+          }
+        }
+
+        // Horizontal run + conveyor belt push if standing on a conveyor girder
+        let conveyorPush = 0;
+        if (p.onGround) {
+          const sup = findSupportingGirder(p.x, p.y - 2, p.y + 2, 6);
+          if (sup && sup.girder.conveyor) {
+            conveyorPush = sup.girder.conveyor;
+          }
+        }
+
+        if (input.left && !input.right) {
+          p.vx = -PLAYER_SPEED;
+          p.facing = -1;
+        } else if (input.right && !input.left) {
+          p.vx = PLAYER_SPEED;
+          p.facing = 1;
+        } else {
+          p.vx = 0;
+        }
+
+        // Jump initiation (disabled while swinging hammer, authentic DK mechanic)
+        if (input.jumpPressed && p.onGround && p.hammerTimer <= 0) {
+          p.vy = JUMP_VY;
+          p.onGround = false;
+          p.jumpScoredIds.clear();
+          sfx.jump();
+        }
+        input.jumpPressed = false;
+
+        const prevY = p.y;
+        p.x += (p.vx + conveyorPush) * dt;
+        p.x = Math.max(22, Math.min(VW - 22, p.x));
+
+        if (p.onGround && Math.abs(p.vx) > 1) {
+          p.walkPhase += dt * 16;
+        }
+
+        // Apply Gravity & Sloped Girder Surface Tracking
+        p.vy += GRAVITY * dt;
+        p.y += p.vy * dt;
+
+        // Check Rivet Gaps on Stage 3 (75m): unpulled rivets bridge the gap; pulled rivets let Hero K fall through!
+        let overPulledRivetGap = false;
+        for (const rv of game.rivets) {
+          if (rv.pulled && Math.abs(p.x - rv.x) < 10 && Math.abs(p.y - rv.y) < 10) {
+            overPulledRivetGap = true;
+            break;
+          }
+        }
+
+        const support = !overPulledRivetGap ? findSupportingGirder(p.x, prevY, p.y, 8) : null;
+        if (support && p.vy >= 0) {
+          p.y = support.surfY;
+          p.vy = 0;
+          p.onGround = true;
+        } else {
+          p.onGround = false;
+        }
+
+        // Authentic Donkey Kong Jump-Over Barrel / Fireball Scoring (+100 single, +300 double!)
+        if (!p.onGround) {
+          for (const b of game.barrels) {
+            if (!p.jumpScoredIds.has(b) && Math.abs(p.x - b.x) < 14 && p.y < b.y - 4 && p.y > b.y - 54) {
+              p.jumpScoredIds.add(b);
+              const pts = p.jumpScoredIds.size >= 2 ? 300 : 100;
+              game.score += pts;
+              sfx.jumpScore();
+              addPopup(p.x, p.y - 24, `+${pts}`, '#FBD000');
+              updateHUD();
+            }
+          }
+          for (const fb of game.fireballs) {
+            if (!p.jumpScoredIds.has(fb) && Math.abs(p.x - fb.x) < 14 && p.y < fb.y - 4 && p.y > fb.y - 54) {
+              p.jumpScoredIds.add(fb);
+              game.score += 100;
+              sfx.jumpScore();
+              addPopup(p.x, p.y - 24, '+100', '#FBD000');
+              updateHUD();
+            }
+          }
+        }
+      }
+
+      // Check Hammer Pickup
+      for (const h of game.hammers) {
+        if (!h.taken && Math.hypot(p.x - h.x, (p.y - 12) - h.y) < 18) {
+          h.taken = true;
+          p.hammerTimer = 8.0;
+          p.hammerSwingPhase = 0;
+          sfx.bonusItem();
+          addPopup(h.x, h.y - 12, 'DFC™ HAMMER!', '#04D8C1');
+          spawnParticles(h.x, h.y, '#04D8C1', 12);
+        }
+      }
+
+      // Check Bonus Secret Collectibles
+      for (const sec of game.secrets) {
+        if (!sec.taken && Math.hypot(p.x - sec.x, (p.y - 10) - sec.y) < 18) {
+          sec.taken = true;
+          game.score += sec.points;
+          sfx.bonusItem();
+          addPopup(sec.x, sec.y - 14, `${sec.label} +${sec.points}`, sec.color);
+          spawnParticles(sec.x, sec.y, sec.color, 14);
+          updateHUD();
+        }
+      }
+
+      // Check Golden Security Rivets (Stage 3: 75m)
+      if (st.mode === 'PULL_RIVETS') {
+        for (const rv of game.rivets) {
+          if (!rv.pulled && Math.abs(p.x - rv.x) < 11 && Math.abs(p.y - rv.y) < 10) {
+            rv.pulled = true;
+            game.score += 100;
+            sfx.popRivet();
+            addPopup(rv.x, rv.y - 14, '+100', '#FBD000');
+            spawnParticles(rv.x, rv.y, '#FBD000', 10);
+            updateHUD();
+          }
+        }
+        if (game.rivets.length > 0 && game.rivets.every(r => r.pulled)) {
+          completeCurrentStage();
+          return;
+        }
+      }
+
+      // Check Reaching the Zero-Trust Vault at the top (Stages 1 & 2)
+      if (st.mode === 'REACH_VAULT') {
+        if (Math.hypot(p.x - st.vaultPos.x, p.y - st.vaultPos.y) < 22) {
+          completeCurrentStage();
+          return;
+        }
+      }
+
+      // Check Collision with Malware Kong
+      if (Math.hypot(p.x - st.kongPos.x, (p.y - 12) - (st.kongPos.y - 18)) < 26) {
+        triggerDeath();
+        return;
+      }
+
+      // Pitfall check
+      if (p.y > VH + 16) {
+        triggerDeath();
+      }
+    }
+
+    function getHammerHitbox() {
+      const p = game.player;
+      if (p.hammerTimer <= 0) return null;
+      const isDown = Math.sin(p.hammerSwingPhase) > 0;
+      if (isDown) {
+        return { x: p.x + p.facing * 22, y: p.y - 12, r: 16 };
+      } else {
+        return { x: p.x, y: p.y - 30, r: 16 };
+      }
+    }
+
+    function updateBarrels(dt) {
+      const st = STAGES[game.stageIndex];
+      const p = game.player;
+      const hammerBox = getHammerHitbox();
+
+      // Malware Kong barrel throw cycle
+      if (st.mode === 'REACH_VAULT') {
+        game.kongThrowTimer -= dt;
+        if (game.kongThrowTimer <= 0.45 && game.kongThrowTimer > 0.2) {
+          game.kongPose = 'GRAB';
+        } else if (game.kongThrowTimer <= 0.2 && game.kongThrowTimer > 0) {
+          game.kongPose = 'THROW';
+        } else {
+          game.kongPose = 'IDLE';
+        }
+
+        if (game.kongThrowTimer <= 0) {
+          game.kongThrowTimer = st.barrelInterval;
+          const isBlueWild = Math.random() < 0.24; // Blue barrels ignite the Entropy Drum into Fireballs!
+          game.barrels.push({
+            x: st.kongPos.x + 24,
+            y: st.kongPos.y,
+            vx: 92,
+            vy: 0,
+            isBlue: isBlueWild,
+            fallingLadder: false,
+            ladderTargetY: 0,
+            rollAngle: 0
+          });
+        }
+      }
+
+      for (let i = game.barrels.length - 1; i >= 0; i--) {
+        const b = game.barrels[i];
+        b.rollAngle += b.vx * dt * 0.14;
+
+        // Check Hammer Smash!
+        if (hammerBox && Math.hypot(b.x - hammerBox.x, (b.y - 7) - hammerBox.y) < hammerBox.r + 8) {
+          game.score += 300;
+          sfx.smashBarrel();
+          addPopup(b.x, b.y - 14, '+300', '#04D8C1');
+          spawnParticles(b.x, b.y - 7, '#F97316', 14);
+          game.barrels.splice(i, 1);
+          updateHUD();
+          continue;
+        }
+
+        if (b.fallingLadder) {
+          b.y += 125 * dt;
+          if (b.y >= b.ladderTargetY) {
+            b.y = b.ladderTargetY;
+            b.fallingLadder = false;
+            // Reverse direction when reaching the lower girder!
+            const sup = findSupportingGirder(b.x, b.y - 4, b.y + 4, 8);
+            if (sup) {
+              b.vx = sup.girder.y2 >= sup.girder.y1 ? 94 : -94;
+            } else {
+              b.vx = -b.vx;
+            }
+          }
+        } else {
+          const prevY = b.y;
+          b.x += b.vx * dt;
+          b.vy += GRAVITY * dt;
+          b.y += b.vy * dt;
+
+          // Bounce off side screen edges
+          if (b.x < 18) { b.x = 18; b.vx = Math.abs(b.vx); }
+          if (b.x > VW - 18) { b.x = VW - 18; b.vx = -Math.abs(b.vx); }
+
+          const sup = findSupportingGirder(b.x, prevY, b.y, 9);
+          if (sup && b.vy >= 0) {
+            b.y = sup.surfY;
+            b.vy = 0;
+            // Roll downhill according to girder slope!
+            if (Math.abs(sup.girder.y2 - sup.girder.y1) > 1) {
+              b.vx = sup.girder.y2 > sup.girder.y1 ? 94 : -94;
+            }
+
+            // Randomly decide to drop down an intact or broken ladder beneath the barrel
+            if (Math.random() < 0.035) {
+              for (const lad of st.ladders) {
+                if (Math.abs(b.x - lad.x) < 4 && Math.abs(b.y - lad.yTop) < 5) {
+                  b.x = lad.x;
+                  b.fallingLadder = true;
+                  b.ladderTargetY = lad.yBot;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        // Check if barrel reaches the Entropy Oil Drum at bottom-left -> ignites a Zero-Day Fireball!
+        if (st.drumPos && Math.hypot(b.x - st.drumPos.x, b.y - st.drumPos.y) < 18) {
+          if (game.fireballs.length < st.maxFireballs) {
+            game.fireballs.push(createFireball(st.drumPos.x + 12, st.drumPos.y, 1));
+          }
+          spawnParticles(st.drumPos.x, st.drumPos.y - 14, '#F97316', 10);
+          game.barrels.splice(i, 1);
+          continue;
+        }
+
+        if (b.y > VH + 20) {
+          game.barrels.splice(i, 1);
+          continue;
+        }
+
+        // Player Collision
+        if (Math.hypot(p.x - b.x, (p.y - 11) - (b.y - 7)) < 13) {
+          triggerDeath();
+          return;
+        }
+      }
+    }
+
+    function updateFireballs(dt) {
+      const st = STAGES[game.stageIndex];
+      const p = game.player;
+      const hammerBox = getHammerHitbox();
+
+      for (let i = game.fireballs.length - 1; i >= 0; i--) {
+        const fb = game.fireballs[i];
+
+        // Check Hammer Smash!
+        if (hammerBox && Math.hypot(fb.x - hammerBox.x, (fb.y - 8) - hammerBox.y) < hammerBox.r + 9) {
+          game.score += 500;
+          sfx.smashBarrel();
+          addPopup(fb.x, fb.y - 14, '+500', '#04D8C1');
+          spawnParticles(fb.x, fb.y - 8, '#EF4444', 16);
+          game.fireballs.splice(i, 1);
+          updateHUD();
+          continue;
+        }
+
+        if (fb.climbing && fb.targetLadder) {
+          fb.y += fb.climbDir * 44 * dt;
+          if (fb.climbDir < 0 && fb.y <= fb.targetLadder.yTop) {
+            fb.y = fb.targetLadder.yTop;
+            fb.climbing = false;
+            fb.vx = (p.x >= fb.x ? 1 : -1) * 52;
+          } else if (fb.climbDir > 0 && fb.y >= fb.targetLadder.yBot) {
+            fb.y = fb.targetLadder.yBot;
+            fb.climbing = false;
+            fb.vx = (p.x >= fb.x ? 1 : -1) * 52;
+          }
+        } else {
+          fb.aiTimer -= dt;
+          if (fb.aiTimer <= 0) {
+            fb.aiTimer = 0.9 + Math.random() * 1.1;
+            if (Math.random() < 0.65) {
+              fb.vx = (p.x >= fb.x ? 1 : -1) * 52;
+            }
+          }
+
+          const prevY = fb.y;
+          fb.x += fb.vx * dt;
+          fb.vy += GRAVITY * dt;
+          fb.y += fb.vy * dt;
+
+          const sup = findSupportingGirder(fb.x, prevY, fb.y, 9);
+          if (sup && fb.vy >= 0) {
+            fb.y = sup.surfY;
+            fb.vy = 0;
+
+            // Reverse at girder edges or unpulled/pulled rivet gaps
+            if (fb.x <= sup.girder.x1 + 6) {
+              fb.x = sup.girder.x1 + 6;
+              fb.vx = Math.abs(fb.vx);
+            } else if (fb.x >= sup.girder.x2 - 6) {
+              fb.x = sup.girder.x2 - 6;
+              fb.vx = -Math.abs(fb.vx);
+            }
+
+            // Climb ladders toward Hero K's elevation
+            for (const lad of st.ladders) {
+              if (lad.broken) continue;
+              if (Math.abs(fb.x - lad.x) < 4) {
+                if (p.y < fb.y - 16 && Math.abs(fb.y - lad.yBot) < 5 && Math.random() < 0.45) {
+                  fb.x = lad.x;
+                  fb.climbing = true;
+                  fb.climbDir = -1;
+                  fb.targetLadder = lad;
+                  break;
+                } else if (p.y > fb.y + 16 && Math.abs(fb.y - lad.yTop) < 5 && Math.random() < 0.45) {
+                  fb.x = lad.x;
+                  fb.climbing = true;
+                  fb.climbDir = 1;
+                  fb.targetLadder = lad;
+                  break;
+                }
+              }
+            }
+          }
+        }
+
+        // Player Collision
+        if (Math.hypot(p.x - fb.x, (p.y - 11) - (fb.y - 8)) < 13) {
+          triggerDeath();
+          return;
+        }
+      }
+    }
+
+    // =========================================================================
+    // 8. RESPONSIVE CANVAS SIZING & CLASSIC DONKEY KONG RENDERER
+    // =========================================================================
+    function resizeCanvas() {
+      const availW = Math.min(680, window.innerWidth - 16);
+      const headerH = gameHeader ? gameHeader.offsetHeight : 84;
+      const footerH = gameFooter ? gameFooter.offsetHeight : 36;
+      const availH = Math.max(230, window.innerHeight - headerH - footerH - 22);
+
+      // Classic Portrait 7:8 Donkey Kong Arcade Aspect Ratio (448 x 512)
+      const aspect = VW / VH;
+      let h = availH;
+      let w = Math.floor(h * aspect);
+      if (w > availW) {
+        w = availW;
+        h = Math.floor(w / aspect);
+      }
+
+      if (canvasShell.style.width !== `${w}px`) {
+        canvasShell.style.width = `${w}px`;
+        canvasShell.style.height = `${h}px`;
+      }
+
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const targetW = Math.max(320, Math.floor((w - 8) * dpr));
+      const targetH = Math.max(360, Math.floor((h - 8) * dpr));
+      if (canvas.width !== targetW || canvas.height !== targetH) {
+        canvas.width = targetW;
+        canvas.height = targetH;
+      }
+    }
+
+    function renderFrame() {
+      resizeCanvas();
+      const st = STAGES[game.stageIndex];
+      if (!st) return;
+
+      const scaleX = canvas.width / VW;
+      const scaleY = canvas.height / VH;
+
+      ctx.save();
+      ctx.scale(scaleX, scaleY);
+
+      ctx.fillStyle = '#04060D';
+      ctx.fillRect(0, 0, VW, VH);
+
+      // 1. Draw Security Ladders (Intact & Broken)
+      for (const lad of st.ladders) {
+        ctx.strokeStyle = '#38BDF8';
+        ctx.lineWidth = 2;
+
+        if (lad.broken) {
+          // Top stub & bottom stub with central gap (authentic DK broken ladder!)
+          const gapTop = lad.yTop + (lad.yBot - lad.yTop) * 0.32;
+          const gapBot = lad.yTop + (lad.yBot - lad.yTop) * 0.68;
+
+          drawLadderSegment(lad.x, lad.yTop, gapTop);
+          drawLadderSegment(lad.x, gapBot, lad.yBot);
+        } else {
+          drawLadderSegment(lad.x, lad.yTop, lad.yBot);
+        }
+      }
+
+      // 2. Draw Sloped / Conveyor / Rivet Steel Girders
+      for (const g of st.girders) {
+        // On Stage 3 (75m) Kong's central girder collapses when all rivets are pulled!
+        const isCollapsedKongGirder = (game.state === 'KONG_FALL' && g.y1 === 144 && g.x1 === 136);
+        const dropOffset = isCollapsedKongGirder ? game.kongFallY : 0;
+
+        drawTrussGirder(g.x1, g.y1 + dropOffset, g.x2, g.y2 + dropOffset, g.conveyor);
+      }
+
+      // 3. Draw Golden Security Rivets (Stage 3: 75m)
+      for (const rv of game.rivets) {
+        if (rv.pulled) continue;
+        ctx.fillStyle = '#FBD000';
+        ctx.strokeStyle = '#78350F';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.roundRect(rv.x - 8, rv.y - 1, 16, 11, 2);
+        ctx.fill();
+        ctx.stroke();
+      }
+
+      // 4. Draw Entropy Oil Drum & Barrel Stack
+      if (st.drumPos) {
+        const dx = st.drumPos.x;
+        const dy = st.drumPos.y;
+        ctx.fillStyle = '#0284C7';
+        ctx.strokeStyle = '#BAE6FD';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.roundRect(dx - 11, dy - 26, 22, 26, 3);
+        ctx.fill();
+        ctx.stroke();
+
+        // Flickering Cyber Flames atop the drum
+        const flick = Math.sin(game.globalTime * 16) * 3;
+        ctx.fillStyle = '#F97316';
+        ctx.beginPath();
+        ctx.moveTo(dx - 8, dy - 26);
+        ctx.lineTo(dx - 3, dy - 38 + flick);
+        ctx.lineTo(dx + 2, dy - 29);
+        ctx.lineTo(dx + 6, dy - 40 - flick);
+        ctx.lineTo(dx + 9, dy - 26);
+        ctx.closePath();
+        ctx.fill();
+      }
+
+      // Stacked reserve barrels beside Malware Kong on Stage 1
+      if (st.id === 1) {
+        drawSideBarrel(24, 124);
+        drawSideBarrel(40, 124);
+        drawSideBarrel(24, 106);
+        drawSideBarrel(40, 106);
+      }
+
+      // 5. Draw Top Zero-Trust Vault Goal
+      const vx = st.vaultPos.x;
+      const vy = st.vaultPos.y;
+      ctx.save();
+      ctx.translate(vx, vy - 18);
+      ctx.fillStyle = '#04D8C1';
+      ctx.shadowColor = '#04D8C1';
+      ctx.shadowBlur = 12;
+      ctx.beginPath();
+      ctx.roundRect(-16, -14, 32, 28, 5);
+      ctx.fill();
+      ctx.shadowBlur = 0;
+      ctx.strokeStyle = '#041318';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(-12, -10, 24, 20);
+      ctx.fillStyle = '#041318';
+      ctx.font = '900 7px "Press Start 2P", monospace';
+      ctx.textAlign = 'center';
+      ctx.fillText('VAULT', 0, 3);
+      ctx.restore();
+
+      // 6. Draw DFC™ Crypto-Hammers
+      for (const h of game.hammers) {
+        if (h.taken) continue;
+        const bob = Math.sin(game.globalTime * 6) * 2;
+        drawDFCHammer(h.x, h.y + bob, 0);
+      }
+
+      // 7. Draw Bonus Secret Items
+      for (const sec of game.secrets) {
+        if (sec.taken) continue;
+        const bob = Math.sin(game.globalTime * 5 + sec.x) * 2.5;
+        ctx.save();
+        ctx.translate(sec.x, sec.y - 8 + bob);
+        ctx.fillStyle = sec.color;
+        ctx.strokeStyle = '#FFFFFF';
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 8. Draw Malware Kong!
+      drawMalwareKong(st.kongPos.x, st.kongPos.y + game.kongFallY);
+
+      // 9. Draw Rolling Malware Barrels
+      for (const b of game.barrels) {
+        ctx.save();
+        ctx.translate(b.x, b.y - 7);
+        ctx.rotate(b.rollAngle);
+        ctx.fillStyle = b.isBlue ? '#0284C7' : '#D97706';
+        ctx.strokeStyle = b.isBlue ? '#38BDF8' : '#FDE68A';
+        ctx.lineWidth = 1.8;
+        ctx.beginPath();
+        ctx.arc(0, 0, 7.5, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.stroke();
+
+        // Cross spokes so barrel rotation is clearly visible!
+        ctx.beginPath();
+        ctx.moveTo(-6, 0);
+        ctx.lineTo(6, 0);
+        ctx.moveTo(0, -6);
+        ctx.lineTo(0, 6);
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // 10. Draw Zero-Day Fireballs
+      for (const fb of game.fireballs) {
+        const flick = Math.sin(game.globalTime * 18 + fb.x) * 2;
+        ctx.save();
+        ctx.translate(fb.x, fb.y - 8);
+        ctx.fillStyle = '#EF4444';
+        ctx.beginPath();
+        ctx.arc(0, 0, 8, 0, Math.PI * 2);
+        ctx.fill();
+        ctx.fillStyle = '#FACC15';
+        ctx.beginPath();
+        ctx.arc(0, 2 + flick * 0.4, 4.5, 0, Math.PI * 2);
+        ctx.fill();
+        // Glowing eyes
+        ctx.fillStyle = '#04060D';
+        ctx.fillRect(-4, -2, 2.5, 2.5);
+        ctx.fillRect(1.5, -2, 2.5, 2.5);
+        ctx.restore();
+      }
+
+      // 11. Draw Climber Hero Akeyless 'K' & Swinging Hammer
+      if (game.player) {
+        drawClimberK();
+      }
+
+      // 12. Draw Particles & Floating Score Popups
+      for (const pt of game.particles) {
+        ctx.fillStyle = pt.color;
+        ctx.globalAlpha = Math.max(0, pt.life / 0.65);
+        ctx.fillRect(pt.x - 2.5, pt.y - 2.5, 5, 5);
+      }
+      ctx.globalAlpha = 1;
+
+      for (const pop of game.popups) {
+        ctx.font = '900 9px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillStyle = '#020617';
+        ctx.fillText(pop.text, pop.x + 1.5, pop.y + 1.5);
+        ctx.fillStyle = pop.color;
+        ctx.fillText(pop.text, pop.x, pop.y);
+      }
+
+      // "HOW HIGH CAN YOU GET?" Intermission Banner
+      if (game.state === 'HOW_HIGH') {
+        ctx.fillStyle = 'rgba(4, 6, 13, 0.9)';
+        ctx.strokeStyle = '#04D8C1';
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.roundRect(44, 210, VW - 88, 76, 8);
+        ctx.fill();
+        ctx.stroke();
+
+        ctx.fillStyle = '#FFFFFF';
+        ctx.font = '900 11px "Press Start 2P", monospace';
+        ctx.textAlign = 'center';
+        ctx.fillText('HOW HIGH CAN YOU GET?', VW * 0.5, 238);
+        ctx.fillStyle = '#04D8C1';
+        ctx.fillText(`${st.heightLabel} • ${st.name.toUpperCase()}`, VW * 0.5, 264);
+      }
+
+      ctx.restore();
+    }
+
+    function drawLadderSegment(x, yTop, yBot) {
+      ctx.beginPath();
+      ctx.moveTo(x - 6, yTop);
+      ctx.lineTo(x - 6, yBot);
+      ctx.moveTo(x + 6, yTop);
+      ctx.lineTo(x + 6, yBot);
+      ctx.stroke();
+
+      for (let ry = yTop + 6; ry < yBot; ry += 9) {
+        ctx.beginPath();
+        ctx.moveTo(x - 6, ry);
+        ctx.lineTo(x + 6, ry);
+        ctx.stroke();
+      }
+    }
+
+    function drawTrussGirder(x1, y1, x2, y2, conveyor) {
+      const h = 10;
+      const strokeCol = conveyor !== 0 ? '#04D8C1' : '#E11D48';
+      const fillCol = conveyor !== 0 ? '#064E3B' : '#4C0519';
+
+      ctx.fillStyle = fillCol;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.lineTo(x2, y2 + h);
+      ctx.lineTo(x1, y1 + h);
+      ctx.closePath();
+      ctx.fill();
+
+      ctx.strokeStyle = strokeCol;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(x1, y1);
+      ctx.lineTo(x2, y2);
+      ctx.moveTo(x1, y1 + h);
+      ctx.lineTo(x2, y2 + h);
+      ctx.stroke();
+
+      // Diagonal steel truss zig-zags
+      const steps = Math.max(2, Math.floor((x2 - x1) / 14));
+      ctx.beginPath();
+      for (let i = 0; i <= steps; i++) {
+        const t = i / steps;
+        const gx = x1 + (x2 - x1) * t;
+        const gy = y1 + (y2 - y1) * t + (i % 2 === 0 ? 0 : h);
+        if (i === 0) ctx.moveTo(gx, gy);
+        else ctx.lineTo(gx, gy);
+      }
+      ctx.stroke();
+
+      // Animated conveyor belt pulleys
+      if (conveyor !== 0) {
+        const shift = ((game.globalTime * conveyor) % 24 + 24) % 24;
+        ctx.fillStyle = '#FBD000';
+        for (let px = x1 + 12 + shift; px < x2 - 8; px += 24) {
+          ctx.beginPath();
+          ctx.arc(px, y1 + h * 0.5, 2.5, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      }
+    }
+
+    function drawSideBarrel(x, y) {
+      ctx.fillStyle = '#B45309';
+      ctx.strokeStyle = '#FDE68A';
+      ctx.lineWidth = 1.6;
+      ctx.beginPath();
+      ctx.roundRect(x - 7, y - 18, 14, 18, 3);
+      ctx.fill();
+      ctx.stroke();
+    }
+
+    function drawDFCHammer(x, y, angle) {
+      ctx.save();
+      ctx.translate(x, y);
+      ctx.rotate(angle);
+      // Handle
+      ctx.fillStyle = '#FDE68A';
+      ctx.fillRect(-2, -10, 4, 18);
+      // Glowing Turquoise Crypto Mallet Head
+      ctx.fillStyle = '#04D8C1';
+      ctx.strokeStyle = '#FFFFFF';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath();
+      ctx.roundRect(-9, -17, 18, 9, 2);
+      ctx.fill();
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawMalwareKong(x, y) {
+      ctx.save();
+      ctx.translate(x, y);
+      if (game.state === 'KONG_FALL') {
+        ctx.scale(1, -1);
+        ctx.translate(0, 38);
+      }
+
+      // Broad Cyber-Ape Torso & Shoulders
+      ctx.fillStyle = '#991B1B';
+      ctx.strokeStyle = '#090D16';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.roundRect(-22, -38, 44, 30, 8);
+      ctx.fill();
+      ctx.stroke();
+
+      // Chest Armor Plate
+      ctx.fillStyle = '#FCA5A5';
+      ctx.beginPath();
+      ctx.roundRect(-13, -32, 26, 18, 5);
+      ctx.fill();
+
+      // Head & Glowing Hacker Visor
+      ctx.fillStyle = '#7F1D1D';
+      ctx.beginPath();
+      ctx.arc(0, -44, 13, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#FACC15';
+      ctx.fillRect(-9, -47, 18, 5);
+
+      // Arms (animated based on barrel throw pose)
+      const armOffset = game.kongPose === 'GRAB' ? -12 : game.kongPose === 'THROW' ? 8 : 0;
+      ctx.fillStyle = '#991B1B';
+      ctx.fillRect(-30, -34 + armOffset * 0.5, 9, 22);
+      ctx.fillRect(21, -34 - armOffset * 0.5, 9, 22);
+
+      // Legs
+      ctx.fillRect(-18, -10, 12, 10);
+      ctx.fillRect(6, -10, 12, 10);
+
+      ctx.restore();
+    }
+
+    function drawClimberK() {
+      const p = game.player;
+      ctx.save();
+      ctx.translate(p.x, p.y - 11);
+
+      if (game.state === 'DYING') {
+        ctx.rotate(game.globalTime * 16);
+      } else {
+        const bob = (p.onGround || p.climbing) ? Math.abs(Math.sin(p.walkPhase)) * -2 : 0;
+        ctx.translate(0, bob);
+        if (p.facing < 0) ctx.scale(-1, 1);
+      }
+
+      const s = 0.22;
+      ctx.fillStyle = '#04D8C1';
+      ctx.strokeStyle = '#042F2E';
+      ctx.lineWidth = 1.6;
+
+      // Top-Left Wedge
+      ctx.beginPath();
+      ctx.moveTo(-44 * s, -44 * s);
+      ctx.lineTo(-4 * s, -44 * s);
+      ctx.lineTo(-44 * s, -4 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Bottom-Left Wedge
+      ctx.beginPath();
+      ctx.moveTo(-44 * s, 4 * s);
+      ctx.lineTo(-4 * s, 44 * s);
+      ctx.lineTo(-44 * s, 44 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Right Chevron Wedge
+      ctx.beginPath();
+      ctx.moveTo(44 * s, -44 * s);
+      ctx.lineTo(44 * s, 44 * s);
+      ctx.lineTo(10 * s, 44 * s);
+      ctx.lineTo(-27 * s, 0);
+      ctx.lineTo(10 * s, -44 * s);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      // Red Climber Cap atop the Akeyless K!
+      ctx.fillStyle = '#E11D48';
+      ctx.fillRect(-9, -13, 18, 4);
+      ctx.fillRect(2, -11, 10, 2.5);
+
+      ctx.restore();
+
+      // Draw Swinging DFC™ Crypto-Hammer when active
+      if (p.hammerTimer > 0 && game.state === 'PLAYING') {
+        const isDown = Math.sin(p.hammerSwingPhase) > 0;
+        if (isDown) {
+          drawDFCHammer(p.x + p.facing * 20, p.y - 12, p.facing * Math.PI * 0.5);
+        } else {
+          drawDFCHammer(p.x, p.y - 26, 0);
+        }
+      }
+    }
+
+    // =========================================================================
+    // 9. MAIN GAME LOOP
+    // =========================================================================
+    let lastTs = 0;
+
+    function loop(ts) {
+      if (!lastTs) lastTs = ts;
+      const dt = Math.min(0.05, (ts - lastTs) / 1000);
+      lastTs = ts;
+
+      game.globalTime += dt;
+
+      for (let i = game.particles.length - 1; i >= 0; i--) {
+        const pt = game.particles[i];
+        pt.vy += 260 * dt;
+        pt.x += pt.vx * dt;
+        pt.y += pt.vy * dt;
+        pt.life -= dt;
+        if (pt.life <= 0) game.particles.splice(i, 1);
+      }
+
+      for (let i = game.popups.length - 1; i >= 0; i--) {
+        const pop = game.popups[i];
+        pop.y -= 28 * dt;
+        pop.life -= dt;
+        if (pop.life <= 0) game.popups.splice(i, 1);
+      }
+
+      if (game.state === 'HOW_HIGH') {
+        game.howHighTimer -= dt;
+        if (game.howHighTimer <= 0) {
+          game.state = 'PLAYING';
+        }
+      } else if (game.state === 'PLAYING') {
+        // Classic Donkey Kong ticking Bonus Timer (-100 every 2.2 seconds)
+        game.bonusTimer += dt;
+        if (game.bonusTimer >= 2.2) {
+          game.bonusTimer -= 2.2;
+          game.bonusPoints = Math.max(0, game.bonusPoints - 100);
+          updateHUD();
+          if (game.bonusPoints <= 0) {
+            triggerDeath();
+          }
+        }
+
+        updatePlayer(dt);
+        if (game.state === 'PLAYING') {
+          updateBarrels(dt);
+        }
+        if (game.state === 'PLAYING') {
+          updateFireballs(dt);
+        }
+      } else if (game.state === 'KONG_FALL') {
+        game.clearTimer -= dt;
+        game.kongFallY += 220 * dt;
+        if (game.clearTimer <= 0) {
+          game.state = 'VICTORY';
+          showModal('VICTORY');
+        }
+      } else if (game.state === 'DYING') {
+        game.deathTimer -= dt;
+        if (game.deathTimer <= 0) {
+          game.lives--;
+          updateHUD();
+          if (game.lives <= 0) {
+            game.state = 'GAME_OVER';
+            showModal('GAME_OVER');
+          } else {
+            buildStage(game.stageIndex);
+            game.state = 'HOW_HIGH';
+            game.howHighTimer = 1.4;
+          }
+        }
+      }
+
+      renderFrame();
+      requestAnimationFrame(loop);
+    }
+
+    // =========================================================================
+    // 10. KEYBOARD & TOUCH GAMEPAD HANDLERS
+    // =========================================================================
+    window.addEventListener('keydown', (e) => {
+      if (document.activeElement && document.activeElement.tagName === 'INPUT') {
+        if (e.key === 'Escape') document.activeElement.blur();
+        return;
+      }
+
+      const k = e.key;
+      if (['ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight', ' '].includes(k)) {
+        e.preventDefault();
+      }
+
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') input.left = true;
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') input.right = true;
+      else if (k === 'ArrowUp' || k === 'w' || k === 'W') input.up = true;
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') input.down = true;
+      else if (k === ' ' || k === 'z' || k === 'Z') {
+        if (!e.repeat) {
+          sfx.init();
+          input.jumpPressed = true;
+        }
+      } else if (k === 'p' || k === 'P') {
+        if (game.state === 'PLAYING' || game.state === 'PAUSED') togglePause();
+      } else if (k === 'l' || k === 'L') {
+        openLeaderboard();
+      } else if (k === 'r' || k === 'R') {
+        startFreshRun();
+      } else if (k === 'm' || k === 'M') {
+        const muted = sfx.toggleMute();
+        muteLabel.textContent = muted ? 'SFX:OFF' : 'SFX:ON';
+      } else if (k === 'Enter' && !overlayModal.classList.contains('hidden')) {
+        const btn = document.getElementById('modalPrimaryBtn');
+        if (btn) btn.click();
+      }
+    });
+
+    window.addEventListener('keyup', (e) => {
+      const k = e.key;
+      if (k === 'ArrowLeft' || k === 'a' || k === 'A') input.left = false;
+      else if (k === 'ArrowRight' || k === 'd' || k === 'D') input.right = false;
+      else if (k === 'ArrowUp' || k === 'w' || k === 'W') input.up = false;
+      else if (k === 'ArrowDown' || k === 's' || k === 'S') input.down = false;
+    });
+
+    function bindHold(el, onDown, onUp) {
+      if (!el) return;
+      const start = (ev) => {
+        ev.preventDefault();
+        el.classList.add('active');
+        onDown();
+      };
+      const end = (ev) => {
+        if (ev) ev.preventDefault();
+        el.classList.remove('active');
+        onUp();
+      };
+      el.addEventListener('touchstart', start, { passive: false });
+      el.addEventListener('touchend', end, { passive: false });
+      el.addEventListener('touchcancel', end, { passive: false });
+      el.addEventListener('mousedown', start);
+      el.addEventListener('mouseup', end);
+      el.addEventListener('mouseleave', end);
+    }
+
+    bindHold(document.getElementById('btnUp'), () => { input.up = true; }, () => { input.up = false; });
+    bindHold(document.getElementById('btnDown'), () => { input.down = true; }, () => { input.down = false; });
+    bindHold(document.getElementById('btnLeft'), () => { input.left = true; }, () => { input.left = false; });
+    bindHold(document.getElementById('btnRight'), () => { input.right = true; }, () => { input.right = false; });
+    bindHold(document.getElementById('btnJump'), () => { sfx.init(); input.jumpPressed = true; }, () => {});
+
+    leaderboardBtn.addEventListener('click', () => openLeaderboard());
+    pauseBtn.addEventListener('click', () => {
+      if (game.state === 'PLAYING' || game.state === 'PAUSED') togglePause();
+    });
+    restartBtn.addEventListener('click', () => startFreshRun());
+    muteBtn.addEventListener('click', () => {
+      const muted = sfx.toggleMute();
+      muteLabel.textContent = muted ? 'SFX:OFF' : 'SFX:ON';
+    });
+
+    window.addEventListener('resize', () => {
+      resizeCanvas();
+      renderFrame();
+    });
+
+    if (typeof ResizeObserver !== 'undefined') {
+      const obs = new ResizeObserver(() => {
+        resizeCanvas();
+        renderFrame();
+      });
+      obs.observe(gameHeader);
+      obs.observe(gameFooter);
+    }
+
+    // =========================================================================
+    // 11. BOOTSTRAP ON WINDOW LOAD
+    // =========================================================================
+    window.onload = function () {
+      resizeCanvas();
+      buildStage(0);
+      showModal('START');
+      requestAnimationFrame(loop);
+    };
+  </script>
+</body>
+</html>
