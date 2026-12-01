@@ -265,7 +265,10 @@
     </div>
   </footer>
 
+  <script src="leaderboard.js"></script>
   <script>
+    const GAME_ID = 'mario';
+
     /**
      * SUPER AKEYLESS K BROS.
      * Original 3-Level NES Super Mario-Inspired Platformer
@@ -620,19 +623,17 @@
       return score > leaderboard[leaderboard.length - 1].score;
     }
 
-    function submitScore(name, score, worldCode) {
-      const cleanName = (name || '').trim().slice(0, 26) || 'Akeyless Hero';
-      const id = `run-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      leaderboard.push({
-        id,
-        name: cleanName,
-        score: Math.floor(score),
-        world: worldCode
-      });
-      leaderboard.sort((a, b) => b.score - a.score);
-      leaderboard = leaderboard.slice(0, 10);
-      lastSavedId = id;
-      return leaderboard.findIndex(item => item.id === id) + 1;
+    async function submitScore(name, score, worldCode) {
+      try {
+        const id = await ArcadeLeaderboard.saveScore(GAME_ID, name, score, worldCode);
+        leaderboard = await ArcadeLeaderboard.fetchTop10(GAME_ID, leaderboard);
+        if (id) lastSavedId = id;
+        const idx = leaderboard.findIndex(item => item.id === id);
+        return idx >= 0 ? idx + 1 : 1;
+      } catch (err) {
+        console.error(err);
+        return 0;
+      }
     }
 
     function renderLeaderboardHTML(highlightId = null, maxH = 'max-h-36') {
@@ -937,9 +938,11 @@
       if (form) {
         const inp = document.getElementById('championNameInput');
         if (inp) setTimeout(() => inp.focus(), 40);
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const rank = submitScore(inp.value, game.score, def.code);
+          const btn = form.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; btn.textContent = '...'; }
+          const rank = await submitScore(inp.value, game.score, def.code);
           renderEndScreen({ isVictory, hasSaved: true, savedRank: rank });
         });
       }
@@ -2340,9 +2343,11 @@
     // =========================================================================
     // 12. BOOTSTRAP ON WINDOW LOAD
     // =========================================================================
-    window.onload = function () {
+    window.onload = async function () {
       resizeCanvas();
       buildLevel(0);
+      leaderboard = await ArcadeLeaderboard.fetchTop10(GAME_ID, leaderboard);
+      updateHUD();
       showModal('START');
       requestAnimationFrame(loop);
     };
