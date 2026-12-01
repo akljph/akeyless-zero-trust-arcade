@@ -254,7 +254,10 @@
     </div>
   </footer>
 
+  <script src="leaderboard.js"></script>
   <script>
+    const GAME_ID = 'kong';
+
     /**
      * AKEYLESS VAULT KONG (3-Level Classic Donkey Kong Arcade Clone)
      * Coordinate Space: Virtual 448 x 512 classic arcade portrait resolution
@@ -614,16 +617,19 @@
       return score > leaderboard[leaderboard.length - 1].score;
     }
 
-    function submitScore(fullName, score, heightLabel) {
-      const clean = (fullName || '').trim().slice(0, 26) || 'Climber K';
-      const id = `kong-${Date.now()}-${Math.random().toString(36).slice(2, 6)}`;
-      leaderboard.push({ id, name: clean, score: Math.floor(score), stage: heightLabel });
-      leaderboard.sort((a, b) => b.score - a.score);
-      leaderboard = leaderboard.slice(0, 10);
-      lastSavedId = id;
-      if (leaderboard[0].score > highScore) highScore = leaderboard[0].score;
-      updateHUD();
-      return leaderboard.findIndex(e => e.id === id) + 1;
+    async function submitScore(fullName, score, heightLabel) {
+      try {
+        const id = await ArcadeLeaderboard.saveScore(GAME_ID, fullName, score, heightLabel);
+        leaderboard = await ArcadeLeaderboard.fetchTop10(GAME_ID, leaderboard);
+        if (id) lastSavedId = id;
+        if (leaderboard[0] && leaderboard[0].score > highScore) highScore = leaderboard[0].score;
+        updateHUD();
+        const idx = leaderboard.findIndex(e => e.id === id);
+        return idx >= 0 ? idx + 1 : 1;
+      } catch (err) {
+        console.error(err);
+        return 0;
+      }
     }
 
     function renderLeaderboardHTML(highlightId = null, maxH = 'max-h-36') {
@@ -903,9 +909,11 @@
       if (form) {
         const inp = document.getElementById('kongFullNameInput');
         if (inp) setTimeout(() => inp.focus(), 40);
-        form.addEventListener('submit', (e) => {
+        form.addEventListener('submit', async (e) => {
           e.preventDefault();
-          const rank = submitScore(inp.value, game.score, st.heightLabel);
+          const btn = form.querySelector('button[type="submit"]');
+          if (btn) { btn.disabled = true; btn.textContent = '...'; }
+          const rank = await submitScore(inp.value, game.score, st.heightLabel);
           renderEndScreen({ isVictory, hasSaved: true, savedRank: rank });
         });
       }
@@ -2119,9 +2127,12 @@
     // =========================================================================
     // 11. BOOTSTRAP ON WINDOW LOAD
     // =========================================================================
-    window.onload = function () {
+    window.onload = async function () {
       resizeCanvas();
       buildStage(0);
+      leaderboard = await ArcadeLeaderboard.fetchTop10(GAME_ID, leaderboard);
+      if (leaderboard[0]) highScore = leaderboard[0].score;
+      updateHUD();
       showModal('START');
       requestAnimationFrame(loop);
     };
